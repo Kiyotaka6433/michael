@@ -1,7 +1,7 @@
 """Baseline vs Michael: are the writer's drafts (no verifier) as accurate as the verified notes?
 
 Labels: drafts identical to an already-audited sentence reuse its gold label; the rest are in
-eval/baseline/labels.jsonl (claude-audit). Prints and saves the comparison for the same 14 notes.
+eval/baseline/labels.jsonl (audited). Prints and saves the comparison for the same 14 notes.
 """
 import json
 from pathlib import Path

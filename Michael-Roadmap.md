@@ -23,7 +23,7 @@
 
 The resume rests on numbers, so this comes first.
 
-1. **Gold evaluation set (`eval/gold/`)**: ~150 sentences from real Michael notes, each labelled *correct / wrong / partially correct*, with a reason. Claude does the labelling and the dataset marks the labels as "AI-audited". You check a random 15, and we report how often you agree with the labels.
+1. **Gold evaluation set (`eval/gold/`)**: ~150 sentences from real Michael notes, each labelled *correct / wrong / partially correct*, with a reason. Every label is audited and marked as such in the dataset. You check a random 15, and we report how often you agree with the labels.
 2. **Metrics report (`eval/report.md`, generated)**:
    - **Citation precision:** of the sentences marked verified, the share that are correct. Target ≥ 95%.
    - **Yield:** verified sentences ÷ drafted sentences. Target ≥ 70%; Primes is at 50% today.

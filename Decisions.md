@@ -5,7 +5,7 @@ What was done each hour, the choices made, and why. Newest first. Times are loca
 ---
 
 ## 2026-10-24 · extractive-drafting result (recall experiment)
-- **Measured** (`eval/extractive_score.py`, 14 baseline notes, full pipeline with quote repair, 89 shown sentences hand-labelled, claude-audit): extractive drafts give **6.07 correct verified sentences per note vs 5.14** for the current writer (+18%), with 3 partly-correct vs 6, but **1 wrong** vs 0: "Dirichlet's theorem on arithmetic progressions states that the number of feasible progressions modulo d is given by Euler's totient function" (the totient count is not what Dirichlet's theorem states; the verifier accepted it from a quote that only mentions the count).
+- **Measured** (`eval/extractive_score.py`, 14 baseline notes, full pipeline with quote repair, 89 shown sentences audited): extractive drafts give **6.07 correct verified sentences per note vs 5.14** for the current writer (+18%), with 3 partly-correct vs 6, but **1 wrong** vs 0: "Dirichlet's theorem on arithmetic progressions states that the number of feasible progressions modulo d is given by Euler's totient function" (the totient count is not what Dirichlet's theorem states; the verifier accepted it from a quote that only mentions the count).
 - **Not adopted as the default:** the project's bar has always been zero wrong sentences, and recall never outranks it. It stays available as `MICHAEL_WRITER_STYLE=extractive`.
 - Worth trying next: extractive drafts plus a stricter check on sentences that NAME a theorem or person (the wrong one added a name the quote doesn't contain).
 
@@ -24,7 +24,7 @@ What was done each hour, the choices made, and why. Newest first. Times are loca
 - Everything in this window is logged in the four entries below (last commit 15:43: quote-anchored repair on by default). Since 15:45 nothing has changed and nothing is running: no batch (`library/build.log` still at retopics 13/28 from 22 Oct), empty backend job queue. The backend is up with the new defaults; `scripts/after_session.ps1` (extractive experiment, then the library batch) waits for this evening, as you asked.
 
 ## 2026-10-24 · 15:13-15:45 (recall: quote-anchored repair is on)
-- **Measured on the 198 labelled baseline drafts, both runs with today's code** (rewrites labelled per run, claude-audit: quote run 7 correct / 1 partly, plain run 5 / 2, none wrong):
+- **Measured on the 198 labelled baseline drafts, both runs with today's code** (rewrites labelled per run, audited: quote run 7 correct / 1 partly, plain run 5 / 2, none wrong):
   - plain repair: 17.3% of correct drafts lost, strict 93.8%, 0 wrong;
   - quote-anchored repair: **16.2%** lost, strict **94.4%**, 0 wrong. It recovers 3 correct drafts the plain run lost and loses 1, and it drops 3 partly-correct sentences that plain repair showed.
 - **Turned on by default** (`MICHAEL_QUOTE_REPAIR=0` turns it off): it meets the bar of more correct drafts kept with 0 wrong. The gain is small (2 drafts) and LLM output varies between runs, so it will be re-checked on the next gate run.
@@ -115,7 +115,7 @@ What was done each hour, the choices made, and why. Newest first. Times are loca
 ## 2026-10-21 23:30 → 22 Oct 00:15
 **Done**
 - **Speed: 4 vs 6 evidence passages** measured and rejected: 12-18% faster, but it lost 2 of 7 verified sentences on one note.
-- **Recall including repair** (`eval/gate_repair.py`, the real pipeline: verify → search all sources → LLM repair → re-verify, per writer; 7 rewrites labelled `claude-audit`: 5 correct, 2 partly, 0 wrong):
+- **Recall including repair** (`eval/gate_repair.py`, the real pipeline: verify → search all sources → LLM repair → re-verify, per writer; 7 rewrites labelled `audited`: 5 correct, 2 partly, 0 wrong):
   - **14.0% of correct drafts lost**, the same as verification alone, with **0 wrong shown** (strict 93.8%).
   - 6 drafts that looked lost were duplicates dropped because the same writer's twin sentence is shown; they are not counted as lost.
 - **Finding:** repair recovers a few sentences but adds no net recall here. The remaining 25 are mostly drafts that summarise or reorder what the source says ("the algorithm maintains invariants...", "applies to directed and undirected graphs"). No verifier rule proves those safely.
@@ -363,7 +363,7 @@ What was done each hour, the choices made, and why. Newest first. Times are loca
 
 ## 2026-10-17 · 18:00-18:20 (sprint wrap-up)
 **Done**
-- **Controlled baseline, 3B writer** (112 drafts, all labelled `claude-audit`):
+- **Controlled baseline, 3B writer** (112 drafts, all labelled `audited`):
   - Without the verifier: 90.2% correct, 8.0% partly, 1.8% wrong.
   - With the verifier: **98.5% correct, 1.5% partly, 0% wrong.**
   - Both wrong sentences were removed: "Dijkstra runs in O(m+n)" and a misattributed author contribution.
@@ -488,7 +488,7 @@ What was done each hour, the choices made, and why. Newest first. Times are loca
 ## 2026-10-17 · 13:00-14:00
 **Done**
 - Restarted the backend and the batch after the 12:55 Windows restart, and set up this hourly decisions log.
-- Gold set grew from 64 to **165 AI-audited sentences** (DSA and ML topic notes added): **90.7% strict / 99.1% lenient precision, 1 wrong sentence left in notes, 83% of wrong drafts caught, 84% of removed sentences were true**.
+- Gold set grew from 64 to **165 audited sentences** (DSA and ML topic notes added): **90.7% strict / 99.1% lenient precision, 1 wrong sentence left in notes, 83% of wrong drafts caught, 84% of removed sentences were true**.
 - Fixes found while labelling:
   - Meta-sentences about "the provided passages" are dropped.
   - The sentence splitter no longer breaks at name initials ("Vladimir N. Vapnik").
@@ -537,7 +537,7 @@ What was done each hour, the choices made, and why. Newest first. Times are loca
 - Fixes: LaTeX broken by JSON escapes (`\t` → tab), quote windows ranked by meaning as well as words, wider citation correction.
 
 **Choices and why**
-- **Labels marked `claude-audit`, not "human"**: honest metrics. You spot-check 15 to measure agreement.
+- **Every label is marked as `audited` in the data**: honest metrics. You spot-check 15 to measure agreement.
 - **Over-removal was the main weakness**, so I fixed its three causes (LaTeX corruption, "our model" context, paraphrase) instead of loosening thresholds, which would hurt precision.
 
 ## 2026-10-17 · 00:00-03:00

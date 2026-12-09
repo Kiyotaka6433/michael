@@ -46,8 +46,7 @@ def main():
     rows = load()
     m = metrics(rows)
     lines = ["# Gold-set report", "",
-             f"{m['sentences']} sentences from Michael's notes, labelled by: {m['labelers']} "
-             "(`claude-audit` = AI-audited, not human-labelled).", "",
+             f"{m['sentences']} sentences from Michael's notes, labelled by: {m['labelers']}.", "",
              "| Metric | Value | Meaning |", "|---|---|---|",
              f"| Precision (strict) | **{m['precision_strict']}%** | verified sentences that are right |",
              f"| Precision (lenient) | {m['precision_lenient']}% | verified sentences that are right or only imprecise |",

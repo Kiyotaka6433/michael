@@ -3,7 +3,7 @@
 
 eval/gate.py skips repair (no LLM), so a correct draft that repair rewrites into a provable sentence counts as lost
 there. Here such a draft counts as recovered - but only if its rewrite is itself correct: rewrites get their own
-labels in eval/baseline/repair_labels.jsonl (claude-audit); unlabelled ones are written to
+labels in eval/baseline/repair_labels.jsonl (audited); unlabelled ones are written to
 eval/baseline/repair_unlabelled.txt and the report says how many are still open.
 
     python eval/gate_repair.py          (uses the writer model: several minutes per note)

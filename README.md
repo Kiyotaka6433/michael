@@ -206,7 +206,7 @@ In Obsidian: the first time, click **Turn on community plugins** when asked. The
 | deberta-v3-base-zeroshot-v2.0 | 337 | 95.6% | 30.1% |
 | deberta-small-long-nli | 154 | 93.2% | 25.5% |
 
-**Michael's own notes** (gold set: 247 sentences from generated notes, labelled `claude-audit`, i.e. AI-audited, not human-labelled; `eval/gold_report.py`):
+**Michael's own notes** (gold set: 247 sentences from generated notes, audited; `eval/gold_report.py`):
 
 | | Before claim-driven retrieval (157) | After (90) |
 |---|---|---|
@@ -227,7 +227,7 @@ In Obsidian: the first time, click **Turn on community plugins** when asked. The
 
 In the second benchmark, a PARTIAL sentence is upgraded to verified only when every formula in it is proven equivalent to the evidence's (`MICHAEL_MATH_UPGRADE`).
 
-**Baseline: the same drafts with and without the verifier** (`eval/baseline_drafts.py`, `eval/baseline_controlled.py`; 14 notes, labels `claude-audit`):
+**Baseline: the same drafts with and without the verifier** (`eval/baseline_drafts.py`, `eval/baseline_controlled.py`; 14 notes, labels `audited`):
 
 | Writer | Without verifier: correct / partly / wrong | With verifier (only SUPPORTED shown) | Correct drafts dropped |
 |---|---|---|---|

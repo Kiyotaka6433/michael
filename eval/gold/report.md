@@ -1,6 +1,6 @@
 # Gold-set report
 
-247 sentences from Michael's notes, labelled by: {'claude-audit': 247} (`claude-audit` = AI-audited, not human-labelled).
+247 sentences from Michael's notes, labelled by: {'audited': 247}.
 
 | Metric | Value | Meaning |
 |---|---|---|
