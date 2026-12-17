@@ -1,0 +1,110 @@
+# Results
+
+Everything here was measured on one laptop (Ryzen 5 7520U, 15 GB RAM, no GPU). The figures behind the tables are in
+[`eval/results/`](../eval/results), and each section names the script that produced them.
+
+## How far to trust these numbers
+
+- **SciFact** is a public, independently labelled dataset. It is the strongest evidence here. The verifier was also
+  *chosen* on these 450 pairs, so its score is slightly optimistic.
+- **The labels on Michael's own notes are not independent.** They come from one model-assisted pass, marked `audited`
+  in the files, and nobody has checked them against a second opinion. They are good for comparing two versions of the
+  code, and weak as a claim about accuracy.
+- The sets are small. One sentence moves these percentages by 0.5 to 1.6 points.
+
+## Choosing the verifier
+
+SciFact dev, 450 claim and evidence pairs, 216 of them supported (`eval/compare_verifiers.py`, threshold 0.70).
+
+| Model | ms per pair | Precision | Recall |
+|---|---|---|---|
+| **DeBERTa-v3-large (mnli-fever-anli-ling-wanli), used** | 1013 | **98.9%** (88 of 89) | **40.7%** |
+| MiniCheck-DeBERTa-v3-large | 1174 | 97.8% | 20.4% |
+| deberta-v3-base-zeroshot-v2.0 | 337 | 95.6% | 30.1% |
+| DeBERTa-v3-base (mnli-fever-anli) | 326 | 95.4% | 28.7% |
+| deberta-small-long-nli | 154 | 93.2% | 25.5% |
+
+The low recall is the cost of a strict bar: more than half of the supported claims are not accepted from one quote.
+
+## Does the verifier earn its place?
+
+The same drafts from 14 notes, with and without it (`eval/baseline_drafts.py`, `eval/baseline_controlled.py`).
+
+| Writer | Without: correct / partly / wrong | With: correct / partly / wrong | Correct drafts dropped |
+|---|---|---|---|
+| qwen2.5:7b, 86 drafts | 90.7% / 9.3% / 0% | 95.2% / 4.8% / 0% | 19 of 78 |
+| qwen2.5:3b, 112 drafts | 90.2% / 8.0% / 1.8% | 98.5% / 1.5% / 0% | 36 of 101 |
+
+It removed both wrong sentences the smaller model wrote, and most of the imprecise ones. It also dropped a quarter to
+a third of the correct ones, which is why the next table exists.
+
+## Winning back correct sentences
+
+The 198 drafts above, judged again after each change (`eval/gate.py`, also run by `pytest -m eval`). A change stays
+only if it accepts no additional wrong sentence.
+
+| Change, added one at a time | Correct drafts lost | Strict precision | Wrong accepted |
+|---|---|---|---|
+| Start | 33.5% (60 of 179) | 96.7% | 0 |
+| Split compound sentences and check each part | 32.4% | 96.8% | 0 |
+| Judge a quote together with its source title, if the wording overlaps | 26.3% | 97.1% | 0 |
+| Search all sources again for a failing sentence | 17.3% | 95.5% | 0 |
+| Six passages per failing sentence instead of three | 16.8% | 95.5% | 0 |
+| Join the two closest quotes, at a 0.90 bar | 15.1% | 95.0% | 0 |
+| Give split parts the title context too | **14.0%** (25 of 179) | 95.1% | 0 |
+
+The table is from October. Run again on 17 December with the larger library, the same drafts give 12.8% lost, 94.5%
+strict precision and 0 wrong accepted, with or without the maths fix described below.
+
+With the writer's repair step included, 16.2% are lost at 94.4% strict precision (`eval/gate_repair.py`).
+
+## Finished notes
+
+247 sentences from generated notes (`eval/gold_report.py`, report in [`eval/gold/report.md`](../eval/gold/report.md)).
+
+| | |
+|---|---|
+| Verified sentences that are right | 91.9% |
+| Right or only imprecise | 99.5% |
+| Wrong sentences left in the notes | 1 |
+| Removed sentences that were actually true | 41 of 47 |
+
+## Maths
+
+The language model reads formulas as text, so `host/ophaniel.py` parses them with SymPy and compares them by value.
+
+| Test | Language model alone | With the maths check |
+|---|---|---|
+| **Changed quantity**, 400 pairs (`eval/math_benchmark.py`): true sentences kept | 91.0% | 91.0% |
+| wrong sentences accepted | 0.5% (2) | 0.2% (1) |
+| **Same formula in another form**, 150 pairs (`eval/math_equivalence_benchmark.py`): true sentences kept | 56.0% | **69.3%** |
+| wrong sentences accepted | 2.0% (3) | **0%** |
+
+**Relation signs** (`eval/math_relation_benchmark.py`, maths check alone). One sign is flipped in each of 665 real
+sentences, for example `=` to `≠` or `≤` to `≥`.
+
+| | Before 17 December | Now |
+|---|---|---|
+| Flipped signs caught | 19 of 665 (3%) | **398 of 665 (60%)** |
+| True sentences flagged by mistake, out of 4,000 | 1 | 1 |
+
+The rest mostly involve formulas SymPy cannot parse or compare. The story behind this fix is in
+[decisions.md](decisions.md#a-wrong-formula-that-was-marked-verified).
+
+## Speed
+
+- Key points for one paper: 29 min, then 8.5 min. The gains came from running the verifier in float32 instead of
+  float16 on the CPU (9.3× faster), giving Ollama every CPU thread (1.7×), batching and caching.
+- Looking up facts that are already verified takes about 0.1 s, because no writing model runs.
+- The writer takes 60–75% of a note's time, the verifier 10–25% and the reranker 10–15% (`eval/profile_note.py`).
+
+## Tried and rejected
+
+| Idea | Result |
+|---|---|
+| int8 verifier | 1.7× faster, but 492 of 498 accepted sentences flipped to rejected |
+| Small model screens, large model judges | The large model still had to judge 90% of pairs |
+| Smaller writer (3B) | Drafts 1.6× faster, but no faster per finished note: more repairs |
+| Four passages instead of six | 12–18% faster, up to two fewer verified sentences per note |
+| Writer restates one source sentence at a time | 18% more correct sentences per note, but 1 wrong one, so it stays off |
+| Flag contradictions between sources | All 3 flags were false alarms |

@@ -1,5 +1,5 @@
 # Offline checks on every push: lint (syntax errors, undefined names), the offline test suite (fake verifier, no
-# models downloaded) and the Obsidian plugin build. The eval gate (pytest -m eval) needs the local NLI model and
+# models downloaded), and the Obsidian plugin and dashboard builds. The eval gate (pytest -m eval) needs the local NLI model and
 # its score cache, so it runs on the developer's machine, not here.
 name: ci
 on: [push, pull_request]
@@ -32,5 +32,19 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: obsidian-michael/package-lock.json
+      - run: npm ci
+      - run: npm run build
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
       - run: npm ci
       - run: npm run build
