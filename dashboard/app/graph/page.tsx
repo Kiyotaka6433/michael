@@ -27,13 +27,17 @@ export default function GraphPage() {
       cy = cytoscape({
         container: box.current,
         elements: [
-          ...g.nodes.map((n) => ({ data: { id: n.id, label: n.label, color: color(n), size: 6 + Math.sqrt(degree[n.id] ?? 0) * 3 } })),
+          ...g.nodes.map((n) => ({ data: { id: n.id, label: n.label, color: color(n), kind: n.kind, size: 6 + Math.sqrt(degree[n.id] ?? 0) * 3 } })),
           ...g.edges.map((e, i) => ({ data: { id: `e${i}`, source: e.source, target: e.target } })),
         ],
         style: [
           { selector: "node", style: { "background-color": "data(color)", width: "data(size)", height: "data(size)",
               label: "data(label)", "font-size": 6, color: "#d9d4bf", "text-valign": "bottom", "text-margin-y": 2,
-              "min-zoomed-font-size": 9 } },
+              "min-zoomed-font-size": 16 } },
+          // only hubs and topic overviews are named at first: labels for every note overlap until you zoom in
+          { selector: "node[kind = 'topic']", style: { "font-size": 16, "min-zoomed-font-size": 0, "z-index": 5 } },
+          { selector: "node[kind = 'hub']", style: { "font-size": 30, "min-zoomed-font-size": 0, "z-index": 6 } },
+          { selector: ".named", style: { "font-size": 16, "min-zoomed-font-size": 0, "z-index": 9 } },
           { selector: "edge", style: { width: 0.4, "line-color": "#5b6b4a", opacity: 0.55 } },
           { selector: ".faded", style: { opacity: 0.12 } },
         ],
@@ -44,8 +48,9 @@ export default function GraphPage() {
         const n = ev.target;
         cy.elements().addClass("faded");
         n.closedNeighborhood().removeClass("faded");
+        n.addClass("named");
       });
-      cy.on("mouseout", "node", () => cy.elements().removeClass("faded"));
+      cy.on("mouseout", "node", () => cy.elements().removeClass("faded named"));
       cy.on("tap", "node", (ev: any) => { window.location.href = noteHref(ev.target.id()); });
       setInfo(`${g.nodes.length} notes · ${g.edges.length} links · hover to focus, click to open`);
     })().catch(() => setInfo("Michael's backend is not running."));

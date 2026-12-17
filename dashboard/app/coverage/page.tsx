@@ -1,7 +1,7 @@
 "use client";
 // Coverage map: per topic, which source articles back verified facts (and which are saved but unused).
 import { Fragment, useEffect, useState } from "react";
-import { API } from "../../lib/api";
+import { get } from "../../lib/api";
 
 type Source = { title: string; note: string; kind: string; verified_facts: number; key_points: boolean };
 type Topic = { topic: string; overview_verified: number; thin: boolean; sources: Source[]; unused_sources: number; covered_pct: number };
@@ -13,7 +13,7 @@ export default function Coverage() {
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetch(`${API}/api/v1/coverage`).then((r) => r.json()).then(setCov).catch(() => setError("Michael's backend is not running."));
+    get<Cov>("/api/v1/coverage").then(setCov).catch(() => setError("Coverage could not be loaded. Is Michael's backend running?"));
   }, []);
   const s = cov?.summary;
   return (
@@ -21,11 +21,12 @@ export default function Coverage() {
       <h1 className="page-title">Coverage</h1>
       <p className="muted">Which saved articles actually back verified facts. Unused articles are where key points or a richer overview would add the most.</p>
       {error && <div className="card error">{error}</div>}
-      {s && <div className="card">
+      {s && s.sources === 0 && <div className="card">No library yet. Build one with <code>scripts/build_library.py fetch</code>.</div>}
+      {s && s.sources > 0 && <div className="card">
         <b>{s.cited_by_verified_facts}</b> of {s.sources} articles back at least one verified fact ·{" "}
         <b>{s.with_key_points}</b> have key points · {s.thin_topics.length ? `thin topics: ${s.thin_topics.join(", ")}` : "no thin topic overviews"}
       </div>}
-      {cov?.subjects.map((su) => (
+      {s && s.sources > 0 && cov?.subjects.map((su) => (
         <div key={su.subject} className="card">
           <h2>{su.subject}</h2>
           <table className="coverage">

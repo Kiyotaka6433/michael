@@ -21,7 +21,8 @@ def _stem(path: str) -> str:
 
 def coverage() -> dict:
     manifest = json.loads((ROOT / "library" / "manifest.json").read_text(encoding="utf8"))
-    state = json.loads((ROOT / "library" / "state.json").read_text(encoding="utf8"))
+    state_file = ROOT / "library" / "state.json"     # written by build_library.py: missing until a library is built
+    state = json.loads(state_file.read_text(encoding="utf8")) if state_file.exists() else {}
     cites = {}                                       # source note stem -> verified facts citing it
     with db.connect() as con:
         for row in con.execute("SELECT source FROM note_claims WHERE status = 'SUPPORTED'"):

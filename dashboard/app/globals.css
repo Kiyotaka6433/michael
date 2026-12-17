@@ -113,6 +113,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--fern) 10%, transparent); }
 .tag.supported { color: var(--ok); } .tag.partial { color: var(--warn); } .tag.removed, .tag.unsupported { color: var(--bad); }
 .sentence { margin: 6px 0; }
 blockquote { margin: 6px 0; padding: 8px 12px; background: var(--quote); border-left: 3px solid var(--sand); border-radius: 0 8px 8px 0; font-size: 14px; }
+.sentence .md-body p, blockquote .md-body p { margin: 0; }
+blockquote .md-body { line-height: 1.55; }
 pre.md { white-space: pre-wrap; font: 12.5px ui-monospace, monospace; background: var(--quote); padding: 12px; border-radius: 10px; }
 details { border-bottom: 1px solid var(--line); padding: 6px 0; }
 summary { cursor: pointer; list-style: none; }

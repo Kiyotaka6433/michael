@@ -1,6 +1,0 @@
-400 pairs (99 formula, 301 number)
-             true kept: NLI   NLI+math    wrong accepted: NLI   NLI+math
-formula               89.9%      88.9%                   2.0%       1.0%
-number                91.4%      91.4%                   0.0%       0.0%
-all                   91.0%      90.8%                   0.5%       0.2%
-saved C:\Users\aryan\OneDrive\Desktop\michael\eval\reports\math_benchmark_20261017_163504.json

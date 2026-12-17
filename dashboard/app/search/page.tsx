@@ -29,7 +29,7 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
           <b>Already verified</b> <span className="muted small">· facts Michael has proven with a quote, closest in meaning</span>
           <ul>
             {known.map((f) => (
-              <li key={f.fact}><Markdown text={f.fact} /> <span className="muted small">— {f.source.replace(/^\[\[|\]\]$/g, "")}</span></li>
+              <li key={f.fact}><Markdown text={f.fact} /> <span className="muted small">— {f.source.replace(/^\[\[|\]\]$|¶/g, "")}</span></li>
             ))}
           </ul>
         </div>

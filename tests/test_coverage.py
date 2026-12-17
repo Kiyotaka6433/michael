@@ -22,3 +22,14 @@ def test_coverage_counts_citing_facts(tmp_path, monkeypatch):
     t = c["subjects"][0]["topics"][0]
     assert {s["note"]: s["verified_facts"] for s in t["sources"]} == {"A": 1, "B": 0}
     assert t["unused_sources"] == 1 and t["thin"] is True and c["summary"]["cited_by_verified_facts"] == 1
+
+
+def test_coverage_before_the_library_is_built(tmp_path, monkeypatch):
+    """A fresh clone has a manifest but no state.json yet: an empty map, not a server error."""
+    (tmp_path / "library").mkdir()
+    (tmp_path / "library" / "manifest.json").write_text(json.dumps({"subjects": [{"name": "S", "topics": [
+        {"name": "T", "items": ["wiki:A"]}]}]}), encoding="utf8")
+    monkeypatch.setattr(coverage, "ROOT", tmp_path)
+    learning.init()
+    c = coverage.coverage()
+    assert c["summary"]["sources"] == 0 and c["subjects"][0]["topics"][0]["sources"] == []

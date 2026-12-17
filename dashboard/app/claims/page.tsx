@@ -1,4 +1,5 @@
 import { get } from "../../lib/api";
+import Markdown, { clip } from "../Markdown";
 
 export const dynamic = "force-dynamic";
 
@@ -36,8 +37,8 @@ export default async function ClaimsPage({ searchParams }: { searchParams: { sta
               {c.math === "match" ? " · math ✓" : ""}{c.in_context ? " · in context" : ""}</span>
             {c.rel && <a className="muted small" href={`/note?path=${encodeURIComponent(c.rel)}`}>{c.rel.split("/").pop()?.replace(/\.md$/, "")}</a>}
           </div>
-          <p className="sentence">{c.sentence}</p>
-          {c.quote && <blockquote>{c.quote.slice(0, 400)}{c.quote.length > 400 ? "…" : ""} <span className="muted small">{c.source}</span></blockquote>}
+          <div className="sentence"><Markdown text={c.sentence} /></div>
+          {c.quote && <blockquote><Markdown text={clip(c.quote, 400)} /> <span className="muted small">{c.source.replace(/^\[\[|\]\]$|¶/g, "")}</span></blockquote>}
         </div>
       ))}
     </>
