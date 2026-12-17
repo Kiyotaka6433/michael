@@ -1,7 +1,7 @@
 """Regression gate (pytest -m eval): the current verifier, re-run on the labelled sentences, must stay precise.
 
-Needs the local NLI model. Set MICHAEL_DATA_DIR to keep the scores between runs: the first run takes about an hour on a
-CPU, later ones about a minute. Excluded from the default test run.
+Needs the local NLI model. Set MICHAEL_DATA_DIR to keep the scores between runs: with them cached a run
+takes about 11 minutes on a laptop CPU. Excluded from the default test run.
 """
 import sys
 from pathlib import Path

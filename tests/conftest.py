@@ -15,6 +15,6 @@ os.environ.pop("MICHAEL_VAULT", None)
 
 def pytest_configure(config):
     """`pytest -m eval` only reads the labels and adds verifier scores to the cache, so it may use the real data
-    directory: with the scores cached it takes a minute instead of an hour."""
+    directory: with the scores cached it takes about 11 minutes on a laptop CPU."""
     if config.option.markexpr == "eval" and _real:
         os.environ["MICHAEL_DATA_DIR"] = _real
