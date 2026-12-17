@@ -1,0 +1,60 @@
+{
+ "pairs": 400,
+ "seconds": 14.2,
+ "by": {
+  "formula": {
+   "true_accepted_nli": [
+    89.9,
+    99
+   ],
+   "true_accepted_nli_math": [
+    89.9,
+    99
+   ],
+   "false_accepted_nli": [
+    2.0,
+    99
+   ],
+   "false_accepted_nli_math": [
+    1.0,
+    99
+   ]
+  },
+  "number": {
+   "true_accepted_nli": [
+    91.4,
+    301
+   ],
+   "true_accepted_nli_math": [
+    91.4,
+    301
+   ],
+   "false_accepted_nli": [
+    0.0,
+    301
+   ],
+   "false_accepted_nli_math": [
+    0.0,
+    301
+   ]
+  },
+  "all": {
+   "true_accepted_nli": [
+    91.0,
+    400
+   ],
+   "true_accepted_nli_math": [
+    91.0,
+    400
+   ],
+   "false_accepted_nli": [
+    0.5,
+    400
+   ],
+   "false_accepted_nli_math": [
+    0.2,
+    400
+   ]
+  }
+ }
+}

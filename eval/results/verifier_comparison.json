@@ -1,0 +1,181 @@
+{
+ "dataset": "scifact_dev (eval/prepare_scifact.py)",
+ "n": 450,
+ "results": [
+  {
+   "model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+   "ms_per_pair": 326.3,
+   "best_threshold": 0.1,
+   "at_best": {
+    "precision": 0.872,
+    "recall": 0.5046,
+    "f1": 0.6393,
+    "accuracy": 0.7267,
+    "tp": 109,
+    "fp": 16,
+    "fn": 107,
+    "tn": 218
+   },
+   "at_0.5": {
+    "precision": 0.939,
+    "recall": 0.3565,
+    "f1": 0.5168,
+    "accuracy": 0.68,
+    "tp": 77,
+    "fp": 5,
+    "fn": 139,
+    "tn": 229
+   },
+   "at_0.7": {
+    "precision": 0.9538,
+    "recall": 0.287,
+    "f1": 0.4413,
+    "accuracy": 0.6511,
+    "tp": 62,
+    "fp": 3,
+    "fn": 154,
+    "tn": 231
+   }
+  },
+  {
+   "model": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
+   "ms_per_pair": 337.2,
+   "best_threshold": 0.1,
+   "at_best": {
+    "precision": 0.9107,
+    "recall": 0.4722,
+    "f1": 0.622,
+    "accuracy": 0.7244,
+    "tp": 102,
+    "fp": 10,
+    "fn": 114,
+    "tn": 224
+   },
+   "at_0.5": {
+    "precision": 0.9512,
+    "recall": 0.3611,
+    "f1": 0.5235,
+    "accuracy": 0.6844,
+    "tp": 78,
+    "fp": 4,
+    "fn": 138,
+    "tn": 230
+   },
+   "at_0.7": {
+    "precision": 0.9559,
+    "recall": 0.3009,
+    "f1": 0.4577,
+    "accuracy": 0.6578,
+    "tp": 65,
+    "fp": 3,
+    "fn": 151,
+    "tn": 231
+   }
+  },
+  {
+   "model": "tasksource/deberta-small-long-nli",
+   "ms_per_pair": 153.8,
+   "best_threshold": 0.15,
+   "at_best": {
+    "precision": 0.7277,
+    "recall": 0.7546,
+    "f1": 0.7409,
+    "accuracy": 0.7467,
+    "tp": 163,
+    "fp": 61,
+    "fn": 53,
+    "tn": 173
+   },
+   "at_0.5": {
+    "precision": 0.9,
+    "recall": 0.4167,
+    "f1": 0.5696,
+    "accuracy": 0.6978,
+    "tp": 90,
+    "fp": 10,
+    "fn": 126,
+    "tn": 224
+   },
+   "at_0.7": {
+    "precision": 0.9322,
+    "recall": 0.2546,
+    "f1": 0.4,
+    "accuracy": 0.6333,
+    "tp": 55,
+    "fp": 4,
+    "fn": 161,
+    "tn": 230
+   }
+  },
+  {
+   "model": "lytang/MiniCheck-DeBERTa-v3-Large",
+   "ms_per_pair": 1174.3,
+   "best_threshold": 0.1,
+   "at_best": {
+    "precision": 0.8866,
+    "recall": 0.3981,
+    "f1": 0.5495,
+    "accuracy": 0.6867,
+    "tp": 86,
+    "fp": 11,
+    "fn": 130,
+    "tn": 223
+   },
+   "at_0.5": {
+    "precision": 0.9828,
+    "recall": 0.2639,
+    "f1": 0.4161,
+    "accuracy": 0.6444,
+    "tp": 57,
+    "fp": 1,
+    "fn": 159,
+    "tn": 233
+   },
+   "at_0.7": {
+    "precision": 0.9778,
+    "recall": 0.2037,
+    "f1": 0.3372,
+    "accuracy": 0.6156,
+    "tp": 44,
+    "fp": 1,
+    "fn": 172,
+    "tn": 233
+   }
+  },
+  {
+   "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+   "ms_per_pair": 1012.8,
+   "best_threshold": 0.1,
+   "at_best": {
+    "precision": 0.9597,
+    "recall": 0.5509,
+    "f1": 0.7,
+    "accuracy": 0.7733,
+    "tp": 119,
+    "fp": 5,
+    "fn": 97,
+    "tn": 229
+   },
+   "at_0.5": {
+    "precision": 0.9792,
+    "recall": 0.4352,
+    "f1": 0.6026,
+    "accuracy": 0.7244,
+    "tp": 94,
+    "fp": 2,
+    "fn": 122,
+    "tn": 232
+   },
+   "at_0.7": {
+    "precision": 0.9888,
+    "recall": 0.4074,
+    "f1": 0.577,
+    "accuracy": 0.7133,
+    "tp": 88,
+    "fp": 1,
+    "fn": 128,
+    "tn": 233
+   }
+  }
+ ]
+}

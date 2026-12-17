@@ -1,9 +1,9 @@
-"""Michael as an MCP server: any AI assistant (Claude Code, Claude Desktop, ...) can fact-check text against your
+"""Michael as an MCP server: any MCP client can fact-check text against your
 trusted library with Michael's verifier, search the library, read notes and run evidence-locked research.
 
 A thin client of the running Michael backend (models stay loaded there, once); starts the backend if it isn't up.
 
-    michael-mcp                      (stdio; see .mcp.json in the repo for Claude Code)
+    michael-mcp                      (stdio; .mcp.json in the repo registers it)
 """
 import os
 import subprocess

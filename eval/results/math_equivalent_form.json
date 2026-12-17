@@ -1,0 +1,22 @@
+{
+ "pairs": 150,
+ "seconds": 2447.9,
+ "true_accepted": {
+  "nli": 56.0,
+  "nli_math": 69.3
+ },
+ "false_accepted": {
+  "nli": 2.0,
+  "nli_math": 0.0
+ },
+ "math_status_true": {
+  "match": 150,
+  "mismatch": 0,
+  "unchecked": 0
+ },
+ "math_status_false": {
+  "match": 9,
+  "mismatch": 141,
+  "unchecked": 0
+ }
+}

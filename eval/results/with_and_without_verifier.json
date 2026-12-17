@@ -1,0 +1,50 @@
+{
+ "7b": {
+  "drafts": 86,
+  "labelled": 86,
+  "without_verifier": {
+   "n": 86,
+   "correct": 90.7,
+   "partly": 9.3,
+   "wrong": 0.0
+  },
+  "with_verifier": {
+   "n": 62,
+   "correct": 95.2,
+   "partly": 4.8,
+   "wrong": 0.0
+  },
+  "removed_by_verifier": {
+   "n": 24,
+   "correct": 79.2,
+   "partly": 20.8,
+   "wrong": 0.0
+  },
+  "wrong_caught": "0/0",
+  "correct_lost": "19/78"
+ },
+ "3b": {
+  "drafts": 112,
+  "labelled": 112,
+  "without_verifier": {
+   "n": 112,
+   "correct": 90.2,
+   "partly": 8.0,
+   "wrong": 1.8
+  },
+  "with_verifier": {
+   "n": 66,
+   "correct": 98.5,
+   "partly": 1.5,
+   "wrong": 0.0
+  },
+  "removed_by_verifier": {
+   "n": 46,
+   "correct": 78.3,
+   "partly": 17.4,
+   "wrong": 4.3
+  },
+  "wrong_caught": "2/2",
+  "correct_lost": "36/101"
+ }
+}

@@ -16,3 +16,10 @@ library/.build_*.lock
 
 # local editor/tool settings
 .claude/
+
+# build and run output
+*.tsbuildinfo
+eval/*.log
+eval/baseline/*unlabelled*.txt
+eval/baseline/evidence.json
+eval/audit_titled.md

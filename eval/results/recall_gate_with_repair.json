@@ -1,0 +1,18 @@
+{
+ "plain": {
+  "drafts": 198,
+  "verified_shown": 160,
+  "rewrites_unlabelled": 0,
+  "precision_strict": 93.8,
+  "wrong_shown": 0,
+  "correct_drafts_lost": 17.3
+ },
+ "quote_anchored (default)": {
+  "drafts": 198,
+  "verified_shown": 162,
+  "rewrites_unlabelled": 0,
+  "precision_strict": 94.4,
+  "wrong_shown": 0,
+  "correct_drafts_lost": 16.2
+ }
+}

@@ -1,0 +1,159 @@
+[
+ {
+  "step": "start",
+  "gold": {
+   "n": 200,
+   "accepted": 184,
+   "precision_strict": 91.8,
+   "precision_lenient": 99.5,
+   "wrong_accepted": 1,
+   "lost_correct": "14/183",
+   "lost_correct_pct": 7.7
+  },
+  "baseline": {
+   "n": 198,
+   "accepted": 123,
+   "precision_strict": 96.7,
+   "precision_lenient": 100.0,
+   "wrong_accepted": 0,
+   "lost_correct": "60/179",
+   "lost_correct_pct": 33.5
+  }
+ },
+ {
+  "step": "compound sentences split",
+  "gold": {
+   "n": 200,
+   "accepted": 184,
+   "precision_strict": 91.8,
+   "precision_lenient": 99.5,
+   "wrong_accepted": 1,
+   "lost_correct": "14/183",
+   "lost_correct_pct": 7.7
+  },
+  "baseline": {
+   "n": 198,
+   "accepted": 125,
+   "precision_strict": 96.8,
+   "precision_lenient": 100.0,
+   "wrong_accepted": 0,
+   "lost_correct": "58/179",
+   "lost_correct_pct": 32.4
+  }
+ },
+ {
+  "step": "source title as context",
+  "gold": {
+   "n": 200,
+   "accepted": 189,
+   "precision_strict": 92.6,
+   "precision_lenient": 99.5,
+   "wrong_accepted": 1,
+   "lost_correct": "8/183",
+   "lost_correct_pct": 4.4,
+   "conflicts_flagged": 0
+  },
+  "baseline": {
+   "n": 198,
+   "accepted": 136,
+   "precision_strict": 97.1,
+   "precision_lenient": 100.0,
+   "wrong_accepted": 0,
+   "lost_correct": "47/179",
+   "lost_correct_pct": 26.3,
+   "conflicts_flagged": 0
+  }
+ },
+ {
+  "step": "claim-driven retrieval",
+  "gold": {
+   "n": 200,
+   "accepted": 189,
+   "precision_strict": 92.1,
+   "precision_lenient": 99.5,
+   "wrong_accepted": 1,
+   "lost_correct": "9/183",
+   "lost_correct_pct": 4.9,
+   "conflicts_flagged": 0
+  },
+  "baseline": {
+   "n": 198,
+   "accepted": 155,
+   "precision_strict": 95.5,
+   "precision_lenient": 100.0,
+   "wrong_accepted": 0,
+   "lost_correct": "31/179",
+   "lost_correct_pct": 17.3,
+   "conflicts_flagged": 0
+  }
+ },
+ {
+  "step": "6 rescue passages",
+  "gold": {
+   "n": 200,
+   "accepted": 189,
+   "precision_strict": 92.1,
+   "precision_lenient": 99.5,
+   "wrong_accepted": 1,
+   "lost_correct": "9/183",
+   "lost_correct_pct": 4.9,
+   "conflicts_flagged": 0
+  },
+  "baseline": {
+   "n": 198,
+   "accepted": 156,
+   "precision_strict": 95.5,
+   "precision_lenient": 100.0,
+   "wrong_accepted": 0,
+   "lost_correct": "30/179",
+   "lost_correct_pct": 16.8,
+   "conflicts_flagged": 0
+  }
+ },
+ {
+  "step": "two quotes joined at 0.90",
+  "gold": {
+   "n": 200,
+   "accepted": 189,
+   "precision_strict": 92.1,
+   "precision_lenient": 99.5,
+   "wrong_accepted": 1,
+   "lost_correct": "9/183",
+   "lost_correct_pct": 4.9,
+   "conflicts_flagged": 0
+  },
+  "baseline": {
+   "n": 198,
+   "accepted": 160,
+   "precision_strict": 95.0,
+   "precision_lenient": 100.0,
+   "wrong_accepted": 0,
+   "lost_correct": "27/179",
+   "lost_correct_pct": 15.1,
+   "conflicts_flagged": 0
+  }
+ },
+ {
+  "step": "split parts get title context",
+  "gold": {
+   "n": 200,
+   "accepted": 189,
+   "precision_strict": 92.1,
+   "precision_lenient": 99.5,
+   "wrong_accepted": 1,
+   "lost_correct": "9/183",
+   "lost_correct_pct": 4.9,
+   "conflicts_flagged": 0
+  },
+  "baseline": {
+   "n": 198,
+   "accepted": 162,
+   "precision_strict": 95.1,
+   "precision_lenient": 100.0,
+   "wrong_accepted": 0,
+   "lost_correct": "25/179",
+   "lost_correct_pct": 14.0,
+   "conflicts_flagged": 0
+  }
+ }
+]

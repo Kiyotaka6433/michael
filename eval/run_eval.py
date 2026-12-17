@@ -1,4 +1,4 @@
-"""Evaluation harness - produces the numbers for the README and the resume.
+"""Evaluation harness - produces the numbers in docs/results.md.
 
   python eval/run_eval.py verifier  [--data eval/datasets/scifact_dev.jsonl] [--threshold 0.7]
       Verifier quality on labelled (premise, hypothesis) pairs: accuracy, precision, recall, F1,
