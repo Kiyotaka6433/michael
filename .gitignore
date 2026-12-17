@@ -15,7 +15,6 @@ library/html_cache/
 library/.build_*.lock
 
 # local editor/tool settings
-.claude/
 
 # build and run output
 *.tsbuildinfo

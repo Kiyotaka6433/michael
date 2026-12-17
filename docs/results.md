@@ -7,8 +7,8 @@ Everything here was measured on one laptop (Ryzen 5 7520U, 15 GB RAM, no GPU). T
 
 - **SciFact** is a public, independently labelled dataset. It is the strongest evidence here. The verifier was also
   *chosen* on these 450 pairs, so its score is slightly optimistic.
-- **The labels on Michael's own notes are not independent.** They come from one model-assisted pass, marked `audited`
-  in the files, and nobody has checked them against a second opinion. They are good for comparing two versions of the
+- **The labels on Michael's own notes are not independent.** They come from a single pass, marked
+  `audited` in the files, with no second opinion. They are good for comparing two versions of the
   code, and weak as a claim about accuracy.
 - The sets are small. One sentence moves these percentages by 0.5 to 1.6 points.
 

@@ -95,8 +95,8 @@ Step-by-step setup, every feature and all settings are in the [guide](docs/guide
 - It checks that a quote supports a sentence, **not that the source is right**.
 - Conclusions that combine several passages often come out as "partial" or are removed.
 - A note takes minutes on a laptop CPU.
-- The labels on Michael's own notes come from one model-assisted pass, so I use them to compare versions, not as proof
-  of accuracy.
+- The labels on Michael's own notes come from a single pass and have not been independently checked, so I use them to
+  compare versions, not as proof of accuracy.
 - Formulas in PDFs are not reliable. arXiv papers use the author's LaTeX instead.
 
 ## Find your way around
@@ -107,6 +107,10 @@ Step-by-step setup, every feature and all settings are in the [guide](docs/guide
 | [`dashboard/`](dashboard), [`obsidian-michael/`](obsidian-michael), [`browser-extension/`](browser-extension) | The front ends |
 | [`eval/`](eval) | Benchmarks and [saved results](eval/results) |
 | [`docs/decisions.md`](docs/decisions.md) | Why it works this way, and what went wrong on the way |
+
+## Author
+
+Built by Aryan Mori ([@Kiyotaka6433](https://github.com/Kiyotaka6433)).
 
 ## Licence
 
