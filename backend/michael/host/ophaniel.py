@@ -9,7 +9,8 @@ almost identical to them. This module checks quantitative content against the ev
 
 check(claim, evidence) -> MathVerdict(status = "match" | "mismatch" | "unchecked", details)
 A formula with no comparable formula in the evidence is "unchecked", never a mismatch: only a formula over the
-same symbols that evaluates differently counts as a contradiction.
+same symbols that evaluates differently, or states the opposite relation (a \neq b against a = b), counts as a
+contradiction. "match" means every formula that says something was found; a lone symbol such as $n$ says nothing.
 """
 import math
 import random
@@ -20,7 +21,25 @@ from functools import lru_cache
 
 from .heralds.mathcheck import find_math
 
-RELATIONS = [r"\\equiv", r"\\leq?", r"\\geq?", r"\\neq", r"\\approx", r"\\sim", r"=", r"<", r">"]
+# LaTeX relation -> its meaning. Longer spellings first: they are tried in this order.
+RELATIONS = [(r"\\equiv", "="), (r"\\leqslant|\\leq?|<=", "<="), (r"\\geqslant|\\geq?|>=", ">="), (r"\\neq?|!=", "!="),
+             (r"\\thickapprox|\\approx|\\simeq|\\sim|\\cong", "~"), (r"=", "="), (r"<|\\lt", "<"), (r">|\\gt", ">")]
+NEGATED = {"=": "!=", "!=": "=", "<": ">=", ">=": "<", ">": "<=", "<=": ">", "~": "!~"}
+SWAPPED = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+# evidence relation -> (claims it proves, claims it contradicts); anything else is left to the NLI model. "=" against
+# "<" is left too: "initially d = 0" and "afterwards d < 0" are both true in many algorithms
+IMPLIES = {
+    "=": ({"=", "<=", ">=", "~"}, {"!=", "!~"}),
+    "!=": ({"!="}, {"="}),
+    "<": ({"<", "<=", "!="}, {">", ">="}),
+    ">": ({">", ">=", "!="}, {"<", "<="}),
+    "<=": ({"<="}, {">", ">="}),
+    ">=": ({">="}, {"<", "<="}),
+    "~": ({"~"}, {"!~"}),
+    "!~": ({"!~", "!="}, {"~", "="}),
+}
+MODULUS = re.compile(r"\\pmod\s*(\{[^{}]*\}|\w+)|\(\s*\\bmod\s*([^)]*)\)|\(\s*\\?mod\b[^()]*\)")
+SYMBOL = re.compile(r"\\?[A-Za-z]+(_(\w|\{\w+\}))?|\d+(\.\d+)?")
 ORDER = re.compile(r"^(?:\\mathcal\{O\}|O|\\Theta|\\Omega|\\operatorname\{O\})\s*(?:\\left)?\s*[(\[]")
 NUMBER = re.compile(r"(?<![\w.$\\^_{])(\d+(?:[.,]\d+)?)(?:\s*%)?(?![\w}])")
 
@@ -59,8 +78,8 @@ def to_sympy(tex: str):
 
 
 def _split_relation(tex: str):
-    """'a^{p-1} \\equiv 1 \\pmod{p}' -> ('\\equiv', 'a^{p-1}', '1'); single expressions -> (None, tex, None)."""
-    tex = re.sub(r"\\pmod\s*(\{[^{}]*\}|\w+)|\(\s*\\bmod\s*([^)]*)\)", "", tex)    # modulus checked as text elsewhere
+    """'a^{p-1} \\equiv 1 \\pmod{p}' -> ('=', 'a^{p-1}', '1'); single expressions -> (None, tex, None)."""
+    tex = MODULUS.sub("", re.sub(r"\\text\{([^{}]*)\}", r"\1", tex))               # modulus checked as text elsewhere
     tex = tex.replace("\\phi", "phi").replace("\\varphi", "phi")
     depth, i = 0, 0
     while i < len(tex):
@@ -68,10 +87,10 @@ def _split_relation(tex: str):
         depth += ch in "{(["
         depth -= ch in "})]"
         if depth == 0:
-            for rel in RELATIONS:
-                m = re.match(rel + r"(?![a-zA-Z])", tex[i:])
+            for rel, meaning in RELATIONS:
+                m = re.match(rf"(\\not\s*)?(?:{rel})(?![a-zA-Z])" if "\\" in rel else rf"(\\not\s*)?(?:{rel})", tex[i:])
                 if m:
-                    return m.group(0), tex[:i].strip(), tex[i + m.end():].strip()
+                    return NEGATED[meaning] if m.group(1) else meaning, tex[:i].strip(), tex[i + m.end():].strip()
         i += 1
     return None, tex.strip(), None
 
@@ -139,12 +158,23 @@ def same_order(a, b) -> bool | None:
     return abs(math.log(r2 / r1)) < math.log(1.6)          # log n vs log log n etc. moves by more than this
 
 
+def is_symbol(tex: str) -> bool:
+    """A lone symbol or number ($n$, $d_k$, $7$): finding it in the evidence proves nothing about the claim."""
+    return bool(SYMBOL.fullmatch(_clean(tex)))
+
+
+def _relation_verdict(claim: str, evidence: str, swapped: bool) -> bool | None:
+    """Both formulas have the same sides: does the evidence's relation prove or contradict the claim's?"""
+    proves, contradicts = IMPLIES[SWAPPED.get(evidence, evidence) if swapped else evidence]
+    return True if claim in proves else False if claim in contradicts else None
+
+
 def _sides(tex: str):
     """Parsed (relation, lhs, rhs) of a formula, plus its big-O argument if it is one."""
     rel, lhs, rhs = _split_relation(tex)
     order = _order_arg(rhs) if rhs is not None else _order_arg(lhs)
     if order is not None:
-        return ("order", to_sympy(order), None)
+        return ("order", to_sympy(order) if rel != "!=" else None, None)
     return (rel, to_sympy(lhs), to_sympy(rhs) if rhs is not None else None)
 
 
@@ -171,8 +201,14 @@ def _compare(claim_tex: str, evidence_tex: str) -> bool | None:
         results = [equivalent(l_c, x) for x in candidates]
     elif rel_c and rel_e and r_e is not None:        # two relations: compare lhs - rhs (sign-insensitive)
         d_c, d_e = l_c - r_c, l_e - r_e
-        results = [equivalent(d_c, d_e), equivalent(d_c, -d_e)]
-        results += [equivalent(l_c, l_e) and equivalent(r_c, r_e)] if equivalent(l_c, l_e) is not None else []
+        same, swapped = equivalent(d_c, d_e), equivalent(d_c, -d_e)
+        if same or (equivalent(l_c, l_e) and equivalent(r_c, r_e)):
+            return _relation_verdict(rel_c, rel_e, swapped=False)
+        if swapped:
+            return _relation_verdict(rel_c, rel_e, swapped=True)
+        results = [same, swapped]
+    elif is_symbol(evidence_tex) or rel_c != "=":     # "$a$" in the evidence says nothing about "x^k = a"
+        return None
     else:
         results = [equivalent(r_c, x) for x in candidates] + [equivalent(l_c, x) for x in candidates]
     if any(r is True for r in results):
@@ -206,7 +242,7 @@ def check(claim: str, evidence: str) -> MathVerdict:
     v = MathVerdict()
     claim_math = [t for _, _, t, _ in find_math(claim)]
     evid_math = [t for _, _, t, _ in find_math(evidence)]
-    results = []
+    results, formulas, numbers = [], [], []          # formulas: the claim's, without its lone symbols
     evid_clean = {_clean(t) for t in evid_math}
     for ct in claim_math:
         outcome = True if _clean(ct) in evid_clean else None       # quoted verbatim: nothing to compute
@@ -218,6 +254,8 @@ def check(claim: str, evidence: str) -> MathVerdict:
             if r is False:
                 outcome = False
         results.append(outcome)
+        if not is_symbol(ct):
+            formulas.append(outcome)
         if outcome is not None:
             v.details.append(f"{'✓' if outcome else '✗'} ${ct}$")
     # numbers in the prose of the claim must appear in the evidence (formatting-insensitive)
@@ -227,11 +265,12 @@ def check(claim: str, evidence: str) -> MathVerdict:
             continue
         ok = n in ev_numbers
         results.append(ok)
+        numbers.append(ok)
         v.details.append(f"{'✓' if ok else '✗'} {n}")
     if any(r is False for r in results):
         v.status = "mismatch"
-    elif any(r is True for r in results):
+    elif (formulas or numbers) and all(r is True for r in formulas):
         v.status = "match"
         # every formula in the claim was proven equivalent (numbers alone don't count as proof of a formula claim)
-        v.complete = bool(claim_math) and all(r is True for r in results)
+        v.complete = bool(formulas) and all(r is True for r in results)
     return v

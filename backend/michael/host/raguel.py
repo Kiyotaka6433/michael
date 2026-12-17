@@ -110,6 +110,17 @@ def make_verifier() -> NLI:
     return CascadeNLI(settings.cascade_cut) if settings.cascade_cut > 0 else NLI()
 
 
+def math_evidence(text: str, start: int, end: int) -> str:
+    """The paragraph around a quote, for the maths check. "... find all x for which:" goes on in the next block, so
+    a paragraph that ends with a colon takes that block too - that is where the formula is."""
+    ps, pe = paragraph_of(text, start, end)
+    ps, pe = min(ps, start), max(pe, end)
+    if text[ps:pe].rstrip().endswith(":"):
+        block = re.compile(r"\s*(\$\$.*?\$\$|[^\n]+)", re.S).match(text, pe)
+        pe = block.end() if block else pe
+    return text[ps:pe]
+
+
 def label_for(entailment: float) -> str:
     if entailment >= settings.support_threshold:
         return "SUPPORTED"
@@ -388,10 +399,9 @@ def verify_claims(claims: list[Claim], evidence: dict[str, Chunk], nli: NLI, rec
         if settings.math_check and label != "UNSUPPORTED":
             # the NLI model reads formulas and numbers as text: check them against the evidence paragraph
             from .ophaniel import check
-            ps, pe = paragraph_of(chunk.text, s, e)
-            text = chunk.text[min(ps, js):max(pe, je)]
+            text = math_evidence(chunk.text, min(s, js), max(e, je))
             if i in proven:                          # proven in parts: the numbers may sit in any part's passage
-                text = "\n\n".join(c.text[slice(*paragraph_of(c.text, a, b))] for c, a, b, _, _ in proven[i])
+                text = "\n\n".join(math_evidence(c.text, a, b) for c, a, b, _, _ in proven[i])
             mv = check(cl.sentence, text)
             math = mv.status
             if mv.status == "mismatch":
