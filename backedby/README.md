@@ -32,9 +32,6 @@ pip install backedby            # .md, .txt and .rst sources
 pip install "backedby[all]"     # also reads PDFs and compares LaTeX formulas by value
 ```
 
-Until the first release is on PyPI:
-`pip install "backedby[all] @ git+https://github.com/Kiyotaka6433/michael#subdirectory=backedby"`.
-
 On Linux without a graphics card, install the much smaller CPU build of PyTorch first:
 `pip install torch --index-url https://download.pytorch.org/whl/cpu`. The first check downloads the model (about 840 MB, or
 550 MB for `--model small`); after that it works offline.
