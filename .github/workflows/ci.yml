@@ -20,6 +20,49 @@ jobs:
         run: ruff check backend tests scripts eval --select E9,F63,F7,F82
       - name: Offline tests
         run: pytest -q
+  # backedby/ is a package of its own. It is installed the way a user would install it, not from the source folder.
+  backedby:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.12" }
+    defaults:
+      run:
+        working-directory: backedby
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: backedby/pyproject.toml
+      - name: Install without extras
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install .
+      - name: The command works without extras
+        run: |
+          cd "$RUNNER_TEMP"
+          backedby --version
+          backedby --help
+          python -c "import backedby; print(backedby.load({'a': 'A heap is a tree.'}).passages)"
+      - name: Lint and test with extras
+        run: |
+          pip install ".[all,dev]"
+          ruff check .
+          pytest -q -o pythonpath=
+      - name: A real check with the small model
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          echo "Dijkstra's algorithm finds the shortest paths from one vertex to every other vertex." > "$RUNNER_TEMP/right.md"
+          echo "Merge sort was invented by John von Neumann." > "$RUNNER_TEMP/unknown.md"
+          backedby "$RUNNER_TEMP/right.md" examples/notes --model small --all
+          if backedby "$RUNNER_TEMP/unknown.md" examples/notes --model small; then exit 1; fi
   plugin:
     runs-on: ubuntu-latest
     defaults:

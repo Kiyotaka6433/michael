@@ -55,6 +55,9 @@ flowchart LR
 
 ![A library of 499 linked notes](docs/screenshots/graph.png)
 
+**Only want the checker?** [backedby](backedby) is the citation check as a small package of its own: one command, no
+database and no Ollama. `backedby answer.md notes/` checks any text against any folder of files.
+
 ## Run it
 
 Windows, CPU only. The script asks before installing anything, and is safe to run again.

@@ -1,0 +1,3 @@
+Merge sort is a stable sorting algorithm. It divides the list into two halves, sorts each half recursively and then merges the two sorted halves.
+
+Its running time is O(n log n) in the worst case. Most implementations need O(n) extra memory.

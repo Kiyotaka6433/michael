@@ -1,0 +1,109 @@
+# backedby
+
+Checks every sentence of a text against **your own files**, and shows the exact quote that backs it, or tells you that
+nothing does. It runs on your computer: no API key, and no text leaves the machine.
+
+```console
+$ backedby answer.md notes/
+✗ line 1: Dijkstra's algorithm was published in 1956.
+    the source says otherwise: “Dijkstra's algorithm finds the shortest paths from one vertex to all others in a weighted graph. It was conceived by computer scientist Edsger W. Dijkstra in 1956 and published three years later.” (notes/dijkstra.md:3)
+
+✗ line 2: It works correctly on graphs with negative edge weights.
+    read as: Dijkstra's algorithm works correctly on graphs with negative edge weights.
+    the source says otherwise: “With negative edge weights the algorithm can return wrong distances, because a vertex is never revisited once its distance is final.” (notes/dijkstra.md:9)
+
+✗ line 4: Merge sort is stable and runs in O(n^2) in the worst case.
+    the source has a different formula than O(n^2)
+
+✗ line 5: Merge sort was invented by John von Neumann.
+
+answer.md: 3 of 7 sentences supported, 0 partly, 4 not (2 source files)
+```
+
+That is the real output for [examples/](examples). The last sentence is true, but the notes don't say it, and that is
+what the tool reports. Use it on an answer from a chatbot, a summary, or your own draft.
+
+## Install
+
+Python 3.10 or newer.
+
+```console
+pip install backedby            # .md, .txt and .rst sources
+pip install "backedby[all]"     # also reads PDFs and compares LaTeX formulas by value
+```
+
+Until the first release is on PyPI:
+`pip install "backedby[all] @ git+https://github.com/Kiyotaka6433/michael#subdirectory=backedby"`.
+
+On Linux without a graphics card, install the much smaller CPU build of PyTorch first:
+`pip install torch --index-url https://download.pytorch.org/whl/cpu`. The first check downloads the model (about 840 MB, or
+550 MB for `--model small`); after that it works offline.
+
+## Use
+
+```console
+backedby answer.md notes/ papers/heaps.pdf    # sentences without proof
+backedby answer.md notes/ --all               # the proven ones too, each with its quote
+backedby answer.md notes/ --json              # everything, for a script
+some-command | backedby - notes/              # from standard input
+```
+
+The exit code is 0 when all is well, 1 when a sentence is unsupported and 2 for wrong usage, so it can guard
+documentation in CI. `--fail-on partial` is stricter; `--fail-on never` only reports.
+
+From Python:
+
+```python
+from backedby import Checker
+
+checker = Checker()                                   # keep it: loading the model takes a few seconds
+report = checker.check("A heap is a tree.", "notes/")      # or a list of paths, or {"name": "text"}
+for s in report.sentences:
+    print(s.verdict, s.text, s.quotes)
+```
+
+As an MCP server, so that an assistant can check its own answer against your files before you see it:
+
+```json
+{
+  "mcpServers": {
+    "backedby": { "command": "backedby", "args": ["mcp", "C:/Users/me/notes"] }
+  }
+}
+```
+
+## Verdicts
+
+| | Meaning |
+|---|---|
+| **supported** | The quote proves the sentence, and its numbers and formulas agree with the source. |
+| **partial** | The sources come close, or say it about something the text leaves unclear ("It ..."). |
+| **unsupported** | Nothing in the sources proves it. That does not mean it is false. |
+
+## How it works
+
+1. The text is split into sentences. "It", "its" or "the algorithm" at the start of a sentence is replaced by the
+   subject of the sentence before. A model that sees one sentence at a time can't know who "it" is, and accepts a quote
+   about the wrong thing.
+2. A word search (BM25) finds the closest passages in your files, and the closest one to three sentences in them.
+3. A [natural language inference model](https://huggingface.co/MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli)
+   says how sure it is that the sentence follows from a quote. Below 0.9 (`--threshold`) it doesn't count. If no single
+   quote is enough, it tries the whole paragraph, the title as context, two quotes together, and the two halves of a
+   sentence that states two facts.
+4. Language models are careless with numbers, so these are compared by rule: every number in the sentence has to be in
+   the source, `O(n log n)` is not `O(n²)`, and `$a \le b$` is not `$a \ge b$`. Formulas need `backedby[all]`.
+
+<!-- measured -->
+## Limits
+
+- **English only**, and it judges one sentence at a time.
+- **It is slow on a CPU**: about 5 to 10 seconds per sentence on an 8-core laptop, since a sentence is compared with
+  many quotes. `--model small` is about six times faster and proves fewer sentences. Scores are kept on disk
+  (`--no-cache` turns that off), so a second check of the same text is instant.
+- **The search goes by words.** A source that says the same in entirely different words may not be found.
+- Scanned PDFs have no text to read.
+
+The checker comes out of [Michael](https://github.com/Kiyotaka6433/michael), a local research assistant that writes notes
+in which every sentence carries its quote. MIT licence.
+
+<!-- mcp-name: io.github.Kiyotaka6433/backedby -->

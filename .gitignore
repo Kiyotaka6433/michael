@@ -22,3 +22,7 @@ eval/*.log
 eval/baseline/*unlabelled*.txt
 eval/baseline/evidence.json
 eval/audit_titled.md
+
+# python package builds
+build/
+dist/
