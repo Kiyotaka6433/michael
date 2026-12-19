@@ -20,7 +20,7 @@ $ backedby answer.md notes/
 answer.md: 3 of 7 sentences supported, 0 partly, 4 not (2 source files)
 ```
 
-That is the real output for [examples/](examples). The last sentence is true, but the notes don't say it, and that is
+That is the real output for [examples/](https://github.com/Kiyotaka6433/michael/tree/main/backedby/examples). The last sentence is true, but the notes don't say it, and that is
 what the tool reports. Use it on an answer from a chatbot, a summary, or your own draft.
 
 ## Install
