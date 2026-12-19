@@ -56,7 +56,8 @@ flowchart LR
 ![A library of 499 linked notes](docs/screenshots/graph.png)
 
 **Only want the checker?** [backedby](backedby) is the citation check as a small package of its own: one command, no
-database and no Ollama. `backedby answer.md notes/` checks any text against any folder of files.
+database and no Ollama. `pip install backedby`, then `backedby answer.md notes/` checks any text against any folder of
+files. It is [on PyPI](https://pypi.org/project/backedby/).
 
 ## Run it
 
