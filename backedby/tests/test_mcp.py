@@ -12,8 +12,9 @@ pytest.importorskip("mcp")
 
 def call(server, **arguments):
     result = asyncio.run(server.call_tool("check_text", arguments))
-    content = getattr(result, "structured_content", None) or json.loads(getattr(result, "content", result)[0].text)
-    return content.get("result", content)
+    if isinstance(result, tuple):                         # mcp 1.x: (content, structured content)
+        result = result[0]
+    return json.loads(getattr(result, "content", result)[0].text)
 
 
 def test_check_text(tmp_path, judge):
