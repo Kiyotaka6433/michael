@@ -83,8 +83,8 @@ As an MCP server, so that an assistant can check its own answer against your fil
 ## How it works
 
 1. The text is split into sentences. "It", "its" or "the algorithm" at the start of a sentence is replaced by the
-   subject of the sentence before. A model that sees one sentence at a time can't know who "it" is, and accepts a quote
-   about the wrong thing.
+   subject of the sentence before, if that is clear. A model that sees one sentence at a time can't know who "it" is, and
+   accepts a quote about the wrong thing. A sentence that stays unclear is never reported as more than partial.
 2. A word search (BM25) finds the closest passages in your files, and the closest one to three sentences in them.
 3. A [natural language inference model](https://huggingface.co/MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli)
    says how sure it is that the sentence follows from a quote. Below 0.9 (`--threshold`) it doesn't count. If no single
@@ -97,7 +97,7 @@ As an MCP server, so that an assistant can check its own answer against your fil
 ## Limits
 
 - **English only**, and it judges one sentence at a time.
-- **It is slow on a CPU**: about 5 to 10 seconds per sentence on an 8-core laptop, since a sentence is compared with
+- **It is slow on a CPU**: about 7 seconds per sentence on an 8-core laptop, since a sentence is compared with
   many quotes. `--model small` is about six times faster and proves fewer sentences. Scores are kept on disk
   (`--no-cache` turns that off), so a second check of the same text is instant.
 - **The search goes by words.** A source that says the same in entirely different words may not be found.

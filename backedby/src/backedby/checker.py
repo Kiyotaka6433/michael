@@ -4,7 +4,7 @@ from pathlib import Path
 
 from .nli import NLI
 from .sources import Index, load
-from .subjects import resolve, starts_with_pronoun, subject_of
+from .subjects import names_its_kind, resolve, starts_with_pronoun, subject_of
 from .text import blocks, headings, mask, plain, sentences
 from .verify import PARTIAL, Judge, verify
 
@@ -82,10 +82,11 @@ def claims_of(text: str) -> list[Claim]:
     masked, out = mask(text), []
     titles = headings(masked)
     subject = None
-    for block in blocks(masked):
+    for number, block in enumerate(blocks(masked)):
         while titles and titles[0][0] < block[0]:
             title = titles.pop(0)[1]
-            subject = title if len(title.split()) <= 6 else None
+            # "# Merge sort", then "It is ...". A later heading ("Results") is a topic, not a subject.
+            subject = title if number == 0 and len(title.split()) <= 4 else None
         for start, end in sentences(masked, block):
             sentence = plain(masked[start:end])
             if len(sentence.split()) < 4 or sentence.endswith(("?", ":")):
@@ -93,10 +94,10 @@ def claims_of(text: str) -> list[Claim]:
             claim = Claim(sentence, masked.count("\n", 0, start) + 1)
             if not starts_with_pronoun(sentence):
                 subject = subject_of(sentence)
-            elif subject:
-                claim.read_as = resolve(sentence, subject)
+            elif read_as := subject and resolve(sentence, subject):
+                claim.read_as = read_as
             else:
-                claim.unclear = sentence.split()[0]
+                claim.unclear, subject = "" if names_its_kind(sentence) else sentence.split()[0], None
             out.append(claim)
     return out
 
