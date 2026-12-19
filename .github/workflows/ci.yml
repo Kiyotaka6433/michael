@@ -56,11 +56,6 @@ jobs:
           pip install ".[all,dev]"
           ruff check .
           pytest -q -o pythonpath=
-      - name: The MCP server with the oldest supported MCP library
-        if: matrix.python == '3.10'
-        run: |
-          pip install "mcp==1.10.*"
-          pytest -q -o pythonpath= tests/test_mcp.py
       - name: A real check with the small model
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         run: |

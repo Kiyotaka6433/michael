@@ -17,7 +17,7 @@ classifiers = [
     "Topic :: Text Processing :: Linguistic",
 ]
 dependencies = [
-    "mcp>=1.10",
+    "mcp>=2",
     "rapidfuzz>=3.9",
     "torch>=2.4",
     "transformers>=4.56",

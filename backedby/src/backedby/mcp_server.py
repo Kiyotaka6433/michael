@@ -12,10 +12,7 @@ LIMIT = 60                     # sentences per call: more would run into the tim
 
 
 def build(sources: list[str], model: str = "large", threshold: float = 0.9, checker: Checker | None = None):
-    try:
-        from mcp.server.mcpserver import MCPServer
-    except ImportError:                                   # mcp 1.x
-        from mcp.server.fastmcp import FastMCP as MCPServer
+    from mcp.server.mcpserver import MCPServer
     server = MCPServer(name="backedby", instructions=(
         "Checks text against the user's own files, sentence by sentence. Call check_text on an answer before you present it "
         "as fact. Cite the quote and place it returns. Say clearly which sentences are not supported."))
