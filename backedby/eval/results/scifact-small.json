@@ -1,0 +1,12 @@
+{
+ "set": "scifact",
+ "model": "small",
+ "threshold": 0.9,
+ "sentences": 300,
+ "accepted": 23,
+ "accepted_and_right": 23,
+ "accepted_but_wrong": 0,
+ "supported_in_set": 124,
+ "found": 23,
+ "seconds": 329
+}

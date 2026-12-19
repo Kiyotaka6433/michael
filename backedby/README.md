@@ -93,12 +93,27 @@ As an MCP server, so that an assistant can check its own answer against your fil
 4. Language models are careless with numbers, so these are compared by rule: every number in the sentence has to be in
    the source, `O(n log n)` is not `O(n²)`, and `$a \le b$` is not `$a \ge b$`. Formulas need `backedby[all]`.
 
-<!-- measured -->
+## How well it works
+
+Measured on 300 claims from [SciFact](https://github.com/allenai/scifact), a public set of scientific claims labelled by
+experts. Each claim was checked against all 406 quotes of the set at once, so the right quote had to be found first.
+
+| | Called "supported" | Of these, right | Found, of the 124 claims that have support | Time per claim |
+|---|---|---|---|---|
+| `large` (default) | 51 | **50** | 50 (40 %) | 7 s |
+| `small` | 23 | **23** | 23 (19 %) | 1 s |
+
+So believe a "supported", and look at an "unsupported" yourself: many of those sentences are true. With 51 cases, the real
+precision could be anywhere from about 90 % to almost 100 %. The one mistake took "statins reduce hip fractures more than
+other lipid-lowering drugs" as proof that statins lower cholesterol. This set is hard, because claim and source rarely
+use the same words; notes and answers written from them are closer. How the model was run:
+[eval/measure.py](https://github.com/Kiyotaka6433/michael/blob/main/backedby/eval/measure.py).
+
 ## Limits
 
 - **English only**, and it judges one sentence at a time.
 - **It is slow on a CPU**: about 7 seconds per sentence on an 8-core laptop, since a sentence is compared with
-  many quotes. `--model small` is about six times faster and proves fewer sentences. Scores are kept on disk
+  many quotes. `--model small` is about six times faster and proves about half as many sentences. Scores are kept on disk
   (`--no-cache` turns that off), so a second check of the same text is instant.
 - **The search goes by words.** A source that says the same in entirely different words may not be found.
 - Scanned PDFs have no text to read.
