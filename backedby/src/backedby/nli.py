@@ -14,6 +14,12 @@ Pair = tuple[str, str]                     # (quote, sentence)
 Score = tuple[float, float]                # (entailment, contradiction), each 0..1
 
 
+def load_judge(model: str = "large", cache: bool = True):
+    if model == "fast":
+        return Screened(NLI("small", cache), NLI("large", cache))
+    return NLI(model, cache)
+
+
 class NLI:
     """A natural language inference model from Hugging Face, loaded on first use."""
 
@@ -65,6 +71,25 @@ class NLI:
             for i, p in zip(batch, probabilities):
                 out[i] = (float(p[yes]), float(p[no]))
         return out
+
+
+class Screened:
+    """The small model drops quotes that are clearly beside the point, and the large one judges the rest.
+
+    Nothing is proven, or contradicted, without the large model. What can go wrong is that the small one drops a good
+    quote. ``SCREEN`` was chosen on the sentences of ``measure.py drafts`` (it keeps 167 of the 169 quotes that the large
+    model accepts there), not on the SciFact claims that the README reports.
+    """
+    SCREEN = 0.1
+
+    def __init__(self, small, large):
+        self.small, self.large = small, large
+
+    def scores(self, pairs: list[Pair]) -> list[Score]:
+        first = self.small.scores(pairs)
+        kept = [i for i, (entailment, _) in enumerate(first) if entailment >= self.SCREEN]
+        judged = dict(zip(kept, self.large.scores([pairs[i] for i in kept]) if kept else ()))
+        return [judged.get(i, (entailment, 0.0)) for i, (entailment, _) in enumerate(first)]
 
 
 class Cache:

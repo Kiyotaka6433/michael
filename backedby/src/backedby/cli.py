@@ -22,7 +22,8 @@ def main(argv: list[str] | None = None) -> int:
                "\"backedby mcp SOURCES\" starts an MCP server instead.")
     parser.add_argument("text", help="the file to check, or - to read standard input")
     parser.add_argument("sources", nargs="+", help="files or folders to check against (.md, .txt, .rst, .pdf)")
-    parser.add_argument("--model", default="large", help="large (default), small (faster, misses more), or a Hugging Face NLI model")
+    parser.add_argument("--model", default="large", help="large (default), fast (small picks what large judges), small (fastest, misses more), "
+                        "or a Hugging Face NLI model")
     parser.add_argument("--threshold", type=float, default=0.9, help="how sure the model must be, 0 to 1 (default 0.9)")
     parser.add_argument("--fail-on", choices=["unsupported", "partial", "never"], default="unsupported",
                         help="the mildest verdict that gives exit code 1 (default unsupported)")

@@ -14,7 +14,7 @@ def files(tmp_path, monkeypatch, judge):
     (tmp_path / "answer.md").write_text("A heap is a kind of tree.\n\nA heap was built in Paris.\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     fake = judge({("A heap is a tree", "A heap is a kind of tree."): (0.98, 0.0)})
-    monkeypatch.setattr("backedby.checker.NLI", lambda *a: fake)
+    monkeypatch.setattr("backedby.checker.load_judge", lambda *a: fake)
     return tmp_path
 
 

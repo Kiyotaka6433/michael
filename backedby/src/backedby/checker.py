@@ -2,7 +2,7 @@
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .nli import NLI
+from .nli import load_judge
 from .sources import Index, load
 from .subjects import names_its_kind, resolve, starts_with_pronoun, subject_of
 from .text import blocks, headings, mask, plain, sentences
@@ -46,15 +46,15 @@ class Report:
 class Checker:
     """Keeps the model loaded between checks.
 
-    ``model``: "large" (default, most precise), "small" (about 6 times faster, misses more), or the name of any NLI
-    model on Hugging Face. ``threshold``: how sure the model must be, 0 to 1, before a sentence counts as supported.
+    ``model``: "large" (default), "fast" (the small model picks the quotes that the large one judges), "small" (about 6
+    times faster, misses more), or the name of any NLI model on Hugging Face. ``threshold``: how sure the model must be, 0 to 1, before a sentence counts as supported.
     """
 
     def __init__(self, model: str = "large", threshold: float = 0.9, cache: bool = True, judge: Judge | None = None):
         if not PARTIAL < threshold <= 1:
             raise ValueError(f"threshold must be above {PARTIAL} and at most 1")
         self.threshold = threshold
-        self.judge = judge or NLI(model, cache)
+        self.judge = judge or load_judge(model, cache)
 
     def check(self, text: str, sources, exclude: Path | None = None) -> Report:
         """``sources``: a file or folder, a list of them, ``{name: text}``, or an ``Index`` from ``load()``."""

@@ -33,8 +33,8 @@ pip install "backedby[all]"     # also reads PDFs and compares LaTeX formulas by
 ```
 
 On Linux without a graphics card, install the much smaller CPU build of PyTorch first:
-`pip install torch --index-url https://download.pytorch.org/whl/cpu`. The first check downloads the model (about 840 MB, or
-550 MB for `--model small`); after that it works offline.
+`pip install torch --index-url https://download.pytorch.org/whl/cpu`. The first check downloads the model (about 840 MB,
+550 MB for `--model small`, or both for `--model fast`); after that it works offline.
 
 ## Use
 
@@ -98,7 +98,13 @@ experts. Each claim was checked against all 406 quotes of the set at once, so th
 | | Called "supported" | Of these, right | Found, of the 124 claims that have support | Time per claim |
 |---|---|---|---|---|
 | `large` (default) | 51 | **50** | 50 (40 %) | 7 s |
+| `fast` (from version 0.2.0) | 50 | **49** | 49 (40 %) | 3 s |
 | `small` | 23 | **23** | 23 (19 %) | 1 s |
+
+With `fast`, the small model throws out the quotes that are clearly beside the point and the large one judges the rest, so
+nothing is accepted on the small model's word. It lost one of the 51 sentences. It also says "the source says otherwise"
+less often (24 times instead of 55), because a quote that contradicts a sentence can look beside the point to the small
+model.
 
 So believe a "supported", and look at an "unsupported" yourself: many of those sentences are true. With 51 cases, the real
 precision could be anywhere from about 90 % to almost 100 %. The one mistake took "statins reduce hip fractures more than
@@ -109,8 +115,10 @@ use the same words; notes and answers written from them are closer. How the mode
 ## Limits
 
 - **English only**, and it judges one sentence at a time.
-- **It is slow on a CPU**: about 7 seconds per sentence on an 8-core laptop, since a sentence is compared with
-  many quotes. `--model small` is about six times faster and proves about half as many sentences. Scores are kept on disk
+- **It is slow on a CPU**: about 7 seconds per sentence on a 4-core laptop, since a sentence is compared with
+  many quotes. `--model fast` took 3.1 seconds instead of 7.5 on SciFact claims. On text that is mostly supported it
+  saves less, 8.8 instead of 11.1 seconds on sentences from Michael's notes, because more quotes are worth a real look
+  (24 sentences each, default settings). `--model small` is about six times faster and proves about half as many. Scores are kept on disk
   (`--no-cache` turns that off), so a second check of the same text is instant.
 - **The search goes by words.** A source that says the same in entirely different words may not be found.
 - Scanned PDFs have no text to read.
