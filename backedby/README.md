@@ -118,8 +118,12 @@ use the same words; notes and answers written from them are closer. How the mode
 - **It is slow on a CPU**: about 7 seconds per sentence on a 4-core laptop, since a sentence is compared with
   many quotes. `--model fast` took 3.1 seconds instead of 7.5 on SciFact claims. On text that is mostly supported it
   saves less, 8.8 instead of 11.1 seconds on sentences from Michael's notes, because more quotes are worth a real look
-  (24 sentences each, default settings). `--model small` is about six times faster and proves about half as many. Scores are kept on disk
-  (`--no-cache` turns that off), so a second check of the same text is instant.
+  (24 sentences each, default settings). `--model small` is about six times faster and proves about half as many.
+  Scores are kept on disk (`--no-cache` turns that off), so a second check of the same text is instant.
+- **Starting takes a while**, because the models have to be loaded, and `fast` loads two. On three sentences and a short
+  source it saved little: 38 to 47 seconds against 44 to 53 for the whole run.
+- PyTorch uses one thread per core. On a processor with two threads per core, setting the environment variable
+  `OMP_NUM_THREADS` to the number of threads took about a fifth off the time here, with the same scores.
 - **The search goes by words.** A source that says the same in entirely different words may not be found.
 - Scanned PDFs have no text to read.
 
