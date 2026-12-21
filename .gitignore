@@ -4,6 +4,7 @@ __pycache__/
 data/
 eval/reports/
 eval/datasets/scifact_dev.jsonl
+eval/datasets/unseen_*.jsonl
 node_modules/
 dashboard/.next/
 obsidian-michael/main.js

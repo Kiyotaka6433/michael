@@ -8,13 +8,16 @@ sentence against its quote. Sentences that fail are rewritten or removed.
 
 It runs entirely on your own computer, with no GPU, no API key and no cost per question.
 
-![Sentences about Dijkstra's algorithm, each with the quote that supports it and a score](docs/screenshots/claims.png)
+![Searching for why Dijkstra fails with negative edges, then the claims with their quotes and scores](docs/screenshots/demo.gif)
+
+*Michael's own dashboard, recorded with my library of 499 notes. Waiting time is cut.*
 
 ## Results
 
 | | |
 |---|---|
 | **98.9% precision** at 41% recall | The checker on 450 labelled pairs from SciFact, a public benchmark: 88 of the 89 claims it accepted were right |
+| **86% precision** on data it was not chosen on | 134 of 156 accepted claims were right, across health, climate and deliberately misleading claims |
 | **29 min → 8.5 min** | Time to write key points for one paper on a laptop CPU |
 | **3% → 60%** | Flipped signs caught in formulas (`=` to `≠`, `≤` to `≥`) after fixing a wrong formula I found in a real note |
 
@@ -52,8 +55,6 @@ flowchart LR
 | **MCP clients** | Let another assistant check its answers against your library |
 
 ![Facts that are already verified come back in about 0.1 s](docs/screenshots/search.png)
-
-![A library of 499 linked notes](docs/screenshots/graph.png)
 
 **Only want the checker?** [backedby](backedby) is the citation check as a small package of its own: one command, no
 database and no Ollama. `pip install backedby`, then `backedby answer.md notes/` checks any text against any folder of

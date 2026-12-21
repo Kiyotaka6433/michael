@@ -3,6 +3,10 @@
 Checks every sentence of a text against **your own files**, and shows the exact quote that backs it, or tells you that
 nothing does. It runs on your computer: no API key, and no text leaves the machine.
 
+![backedby checks an answer about algorithms against two notes and finds four sentences they don't back](https://raw.githubusercontent.com/Kiyotaka6433/michael/main/backedby/examples/demo.gif)
+
+The same run as text:
+
 ```console
 $ backedby answer.md notes/
 ✗ line 1: Dijkstra's algorithm was published in 1956.
@@ -111,6 +115,19 @@ precision could be anywhere from about 90 % to almost 100 %. The one mistake too
 other lipid-lowering drugs" as proof that statins lower cholesterol. This set is hard, because claim and source rarely
 use the same words; notes and answers written from them are closer. How the model was run:
 [eval/measure.py](https://github.com/Kiyotaka6433/michael/blob/main/backedby/eval/measure.py).
+
+**On other kinds of text it is less precise.** The large model at its default bar of 0.9, given claim and quote directly, on
+300 random pairs from each of three more public datasets:
+
+| | Called "supported" | Of these, right |
+|---|---|---|
+| Health claims against research papers (HealthVer) | 16 | 16 |
+| Claims changed by one word or number to mislead (VitaminC) | 101 | 92 |
+| Climate claims against single Wikipedia sentences (Climate-FEVER) | 5 | 5 |
+
+The check of numbers that runs after the model drops some more, right and wrong alike: 73 of 79 remained right. It is a
+sentence checker: instructions and slogans ("ask your doctor") have nothing to check, and it can call one supported.
+[All figures](https://github.com/Kiyotaka6433/michael/blob/main/docs/results.md#on-data-it-was-not-chosen-on).
 
 ## Limits
 

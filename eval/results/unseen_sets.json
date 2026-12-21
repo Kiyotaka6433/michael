@@ -1,0 +1,79 @@
+{
+ "model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+ "data": "eval/prepare_unseen.py, 300 random pairs per set",
+ "number_check": "backedby.figures.check, which backedby runs after the model",
+ "sets": {
+  "healthver": {
+   "pairs": 300,
+   "supported": 114,
+   "threshold 0.7": {
+    "accepted": 25,
+    "right": 21,
+    "accepted_though_refuted": 0
+   },
+   "threshold 0.7 and number check": {
+    "accepted": 14,
+    "right": 11,
+    "accepted_though_refuted": 0
+   },
+   "threshold 0.9": {
+    "accepted": 16,
+    "right": 16,
+    "accepted_though_refuted": 0
+   },
+   "threshold 0.9 and number check": {
+    "accepted": 7,
+    "right": 7,
+    "accepted_though_refuted": 0
+   }
+  },
+  "vitaminc": {
+   "pairs": 300,
+   "supported": 150,
+   "threshold 0.7": {
+    "accepted": 123,
+    "right": 108,
+    "accepted_though_refuted": 7
+   },
+   "threshold 0.7 and number check": {
+    "accepted": 76,
+    "right": 67,
+    "accepted_though_refuted": 5
+   },
+   "threshold 0.9": {
+    "accepted": 101,
+    "right": 92,
+    "accepted_though_refuted": 5
+   },
+   "threshold 0.9 and number check": {
+    "accepted": 67,
+    "right": 61,
+    "accepted_though_refuted": 3
+   }
+  },
+  "climate_fever": {
+   "pairs": 300,
+   "supported": 78,
+   "threshold 0.7": {
+    "accepted": 8,
+    "right": 5,
+    "accepted_though_refuted": 0
+   },
+   "threshold 0.7 and number check": {
+    "accepted": 6,
+    "right": 5,
+    "accepted_though_refuted": 0
+   },
+   "threshold 0.9": {
+    "accepted": 5,
+    "right": 5,
+    "accepted_though_refuted": 0
+   },
+   "threshold 0.9 and number check": {
+    "accepted": 5,
+    "right": 5,
+    "accepted_though_refuted": 0
+   }
+  }
+ }
+}
