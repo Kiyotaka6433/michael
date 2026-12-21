@@ -98,7 +98,7 @@ experts. Each claim was checked against all 406 quotes of the set at once, so th
 | | Called "supported" | Of these, right | Found, of the 124 claims that have support | Time per claim |
 |---|---|---|---|---|
 | `large` (default) | 51 | **50** | 50 (40 %) | 7 s |
-| `fast` (from version 0.2.0) | 50 | **49** | 49 (40 %) | 3 s |
+| `fast` | 50 | **49** | 49 (40 %) | 3 s |
 | `small` | 23 | **23** | 23 (19 %) | 1 s |
 
 With `fast`, the small model throws out the quotes that are clearly beside the point and the large one judges the rest, so
