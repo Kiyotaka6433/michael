@@ -4,6 +4,7 @@ import json
 import pytest
 
 from backedby import cli
+from backedby.checker import Checker
 from backedby.nli import Cache
 
 
@@ -55,3 +56,13 @@ def test_cache(tmp_path):
     broken.write_text("this is not a database, " * 50)
     Cache(broken).put({"a": (1, 0)})
     assert Cache(broken).get(["a"]) == {}
+
+
+def test_color_codes_only_where_the_console_understands_them(files, monkeypatch):
+    report = Checker("fake", 0.9, False).check("A heap was built in Paris.", ["notes"])
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True, raising=False)
+    monkeypatch.setattr(cli, "console_has_colors", lambda: True)
+    assert "\033[31m✗" in cli.render(report, "answer.md")
+    monkeypatch.setattr(cli, "console_has_colors", lambda: False)
+    assert "\033" not in cli.render(report, "answer.md")

@@ -50,9 +50,20 @@ def main(argv: list[str] | None = None) -> int:
     return int(any(s.verdict in failing for s in report.sentences))
 
 
+def console_has_colors() -> bool:
+    """Older Windows consoles print color codes as text until a program asks them not to."""
+    if os.name != "nt":
+        return True
+    import ctypes
+    kernel, mode = ctypes.windll.kernel32, ctypes.c_ulong()
+    kernel.GetStdHandle.restype = ctypes.c_void_p
+    handle = ctypes.c_void_p(kernel.GetStdHandle(-11))
+    return bool(kernel.GetConsoleMode(handle, ctypes.byref(mode)) and kernel.SetConsoleMode(handle, mode.value | 4))
+
+
 def render(report: Report, name: str, everything: bool = False, color: bool | None = None) -> str:
     if color is None:
-        color = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+        color = sys.stdout.isatty() and "NO_COLOR" not in os.environ and console_has_colors()
     paint = lambda s, code: f"\033[{code}m{s}\033[0m" if color else s
     out = []
     for s in report.sentences:
