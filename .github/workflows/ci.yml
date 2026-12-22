@@ -63,6 +63,32 @@ jobs:
           echo "Merge sort was invented by John von Neumann." > "$RUNNER_TEMP/unknown.md"
           backedby "$RUNNER_TEMP/right.md" examples/notes --model small --all
           if backedby "$RUNNER_TEMP/unknown.md" examples/notes --model small; then exit 1; fi
+  # The GitHub Action in backedby/action.yml, used the way another repository would use it.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Two answers to check
+        run: |
+          mkdir -p "$RUNNER_TEMP/docs"
+          echo "Dijkstra's algorithm finds the shortest paths from one vertex to every other vertex." > "$RUNNER_TEMP/docs/right.md"
+          echo "Merge sort was invented by John von Neumann." > "$RUNNER_TEMP/unknown.md"
+      - name: A backed answer passes
+        uses: ./backedby
+        with:
+          text: ${{ runner.temp }}/docs/*.md
+          sources: backedby/examples/notes
+          model: small
+      - name: An unbacked answer fails
+        id: unbacked
+        continue-on-error: true
+        uses: ./backedby
+        with:
+          text: ${{ runner.temp }}/unknown.md
+          sources: backedby/examples/notes
+          model: small
+      - name: It did fail
+        run: test "${{ steps.unbacked.outcome }}" = failure
   plugin:
     runs-on: ubuntu-latest
     defaults:

@@ -1,0 +1,62 @@
+name: backedby
+description: Checks every sentence of your documentation against your own sources and fails when one is not backed by a quote
+author: Aryan Mori
+branding:
+  icon: check-square
+  color: green
+inputs:
+  text:
+    description: The files to check, separated by spaces or new lines. Globs such as docs/**/*.md work.
+    required: true
+  sources:
+    description: The files or folders to check them against, separated by spaces or new lines.
+    required: true
+  model:
+    description: large (most accurate), fast, or small (quickest download)
+    default: large
+  fail-on:
+    description: The mildest verdict that fails the step, unsupported, partial or never
+    default: unsupported
+  python-version:
+    description: The Python to run backedby with
+    default: "3.12"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install backedby
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" = "macOS" ]; then pip install -q torch; else pip install -q torch --index-url https://download.pytorch.org/whl/cpu; fi
+        pip install -q "$GITHUB_ACTION_PATH"
+    # The model is downloaded once, then read from the cache.
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/huggingface
+        key: backedby-model-${{ runner.os }}-${{ inputs.model }}
+    - name: Check
+      shell: bash
+      env:
+        TEXT: ${{ inputs.text }}
+        SOURCES: ${{ inputs.sources }}
+        MODEL: ${{ inputs.model }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        shopt -s globstar nullglob
+        read -r -a sources <<< "$(echo $SOURCES)"
+        files=()
+        for pattern in $TEXT; do files+=($pattern); done
+        if [ ${#files[@]} -eq 0 ]; then echo "backedby: no file matches: $TEXT" >&2; exit 2; fi
+        worst=0
+        for file in "${files[@]}"; do
+          set +e
+          out=$(NO_COLOR=1 backedby "$file" "${sources[@]}" --model "$MODEL" --fail-on "$FAIL_ON")
+          code=$?
+          set -e
+          echo "$out"
+          { echo "### $file"; echo '```'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ $code -gt $worst ] && worst=$code
+        done
+        exit $worst

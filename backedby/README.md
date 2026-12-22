@@ -70,6 +70,19 @@ for s in report.sentences:
     print(s.verdict, s.text, s.quotes)
 ```
 
+In GitHub Actions, to fail a pull request whose documentation says something its sources don't:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Kiyotaka6433/michael/backedby@main
+  with:
+    text: docs/**/*.md          # what to check
+    sources: specs/ notes/      # what it must agree with
+```
+
+Each file's result also appears in the run's summary. `model: small` makes the first run quicker, and
+`fail-on: never` only reports.
+
 As an MCP server, so that an assistant can check its own answer against your files before you see it:
 
 ```json
