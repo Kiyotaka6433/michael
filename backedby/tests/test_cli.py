@@ -66,3 +66,21 @@ def test_color_codes_only_where_the_console_understands_them(files, monkeypatch)
     assert "\033[31m✗" in cli.render(report, "answer.md")
     monkeypatch.setattr(cli, "console_has_colors", lambda: False)
     assert "\033" not in cli.render(report, "answer.md")
+
+
+def test_demo_runs_on_the_files_that_come_with_it(monkeypatch, judge, capsys):
+    fake = judge({("published three years later", "Dijkstra's algorithm was published in 1956."): (0.0, 0.97)})
+    monkeypatch.setattr("backedby.checker.load_judge", lambda *a: fake)
+    assert cli.main(["demo"]) == 0
+    out = capsys.readouterr().out
+    assert "Merge sort was invented by John von Neumann." in out
+    assert "the source says otherwise" in out and "(notes/dijkstra.md:3)" in out
+    assert "answer.md: " in out and "(2 source files)" in out
+
+
+def test_the_demo_files_are_the_examples_in_the_readme():
+    from pathlib import Path
+    root = Path(cli.__file__).parent / "demo"
+    examples = Path(__file__).parents[1] / "examples"
+    for name in ("answer.md", "notes/dijkstra.md", "notes/merge-sort.txt"):
+        assert (root / name).read_bytes() == (examples / name).read_bytes(), name

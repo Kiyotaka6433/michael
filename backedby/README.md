@@ -42,6 +42,13 @@ On Linux without a graphics card, install the much smaller CPU build of PyTorch 
 
 ## Use
 
+To see it work before you prepare anything, run it on the example above, which comes with the package:
+
+```console
+backedby demo
+```
+
+
 ```console
 backedby answer.md notes/ papers/heaps.pdf    # sentences without proof
 backedby answer.md notes/ --all               # the proven ones too, each with its quote

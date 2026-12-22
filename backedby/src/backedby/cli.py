@@ -1,4 +1,4 @@
-"""backedby answer.md notes/ papers/    or, as a server for AI assistants:    backedby mcp notes/"""
+"""backedby answer.md notes/ papers/    or, as a server for AI assistants:    backedby mcp notes/    or, to see it work:    backedby demo"""
 import argparse
 import json
 import os
@@ -16,10 +16,12 @@ def main(argv: list[str] | None = None) -> int:
     if argv[:1] == ["mcp"]:
         from .mcp_server import main as serve
         return serve(argv[1:])
+    if argv[:1] == ["demo"]:
+        return demo(argv[1:])
     parser = argparse.ArgumentParser(
         prog="backedby", description="Checks every sentence of a text against your own files and shows the quote that backs it.",
         epilog="Exit code: 0 all good, 1 some sentence failed (see --fail-on), 2 wrong usage. "
-               "\"backedby mcp SOURCES\" starts an MCP server instead.")
+               "\"backedby mcp SOURCES\" starts an MCP server instead, and \"backedby demo\" runs it on a built-in example.")
     parser.add_argument("text", help="the file to check, or - to read standard input")
     parser.add_argument("sources", nargs="+", help="files or folders to check against (.md, .txt, .rst, .pdf)")
     parser.add_argument("--model", default="large", help="large (default), fast (small picks what large judges), small (fastest, misses more), "
@@ -48,6 +50,30 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2) if args.json else render(report, args.text, args.all))
     failing = {"unsupported": {UNSUPPORTED}, "partial": {UNSUPPORTED, PARTLY}, "never": set()}[args.fail_on]
     return int(any(s.verdict in failing for s in report.sentences))
+
+
+def demo(argv: list[str]) -> int:
+    """Checks a short answer that comes with backedby against two notes that come with it, so nothing needs preparing."""
+    parser = argparse.ArgumentParser(prog="backedby demo", description="Runs backedby on a built-in example.")
+    parser.add_argument("--model", default="large", help="as for a normal check")
+    args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    folder = Path(__file__).parent / "demo"
+    answer = (folder / "answer.md").read_text(encoding="utf-8")
+    notes = {f"notes/{p.name}": p.read_text(encoding="utf-8") for p in sorted((folder / "notes").iterdir())}
+    print("The answer to check, as a chatbot might write it:\n")
+    print("\n".join("    " + line if line else "" for line in answer.strip().splitlines()))
+    print(f"\nThe sources: {', '.join(notes)}. The first run downloads the model, then it works offline.\n")
+    try:
+        report = Checker(args.model).check(answer, notes)
+    except (OSError, ValueError, RuntimeError) as e:
+        print(f"backedby: {e}", file=sys.stderr)
+        return 2
+    print(render(report, "answer.md", everything=True))
+    print("\nOn your own files: backedby your-answer.md your-notes/")
+    return 0
 
 
 def console_has_colors() -> bool:
