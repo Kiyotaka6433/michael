@@ -1,6 +1,9 @@
 # Michael
 
-[![ci](https://github.com/Kiyotaka6433/michael/actions/workflows/ci.yml/badge.svg)](https://github.com/Kiyotaka6433/michael/actions/workflows/ci.yml)
+[![ci](https://github.com/Kiyotaka6433/backedby/actions/workflows/ci.yml/badge.svg)](https://github.com/Kiyotaka6433/backedby/actions/workflows/ci.yml)
+
+> **Looking for `pip install backedby`?** The checker, its command line, MCP server and GitHub Action are in
+> [backedby/](backedby/). This page is about Michael, the research assistant it was made for.
 
 **A research assistant that has to show its evidence.** Ask a question and Michael writes a short note in which every
 sentence points to an exact quote from a source. A second model, separate from the one that writes, checks each

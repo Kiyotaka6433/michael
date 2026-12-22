@@ -4,7 +4,7 @@
   "title": "backedby",
   "description": "Checks every sentence of a text against your own files and returns the exact quote that backs it",
   "repository": {
-    "url": "https://github.com/Kiyotaka6433/michael",
+    "url": "https://github.com/Kiyotaka6433/backedby",
     "source": "github",
     "subfolder": "backedby"
   },

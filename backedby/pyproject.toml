@@ -33,8 +33,8 @@ dev = ["pytest>=8", "ruff>=0.6"]
 backedby = "backedby.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Kiyotaka6433/michael/tree/main/backedby"
-Issues = "https://github.com/Kiyotaka6433/michael/issues"
+Homepage = "https://github.com/Kiyotaka6433/backedby/tree/main/backedby"
+Issues = "https://github.com/Kiyotaka6433/backedby/issues"
 
 [build-system]
 requires = ["setuptools>=77"]

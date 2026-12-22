@@ -6,7 +6,7 @@ Once, on <https://pypi.org/manage/account/publishing/>, add a *pending publisher
 |---|---|
 | PyPI Project Name | `backedby` |
 | Owner | `Kiyotaka6433` |
-| Repository name | `michael` |
+| Repository name | `backedby` |
 | Workflow name | `release-backedby.yml` |
 | Environment name | `pypi` |
 

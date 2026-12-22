@@ -3,7 +3,7 @@
 Checks every sentence of a text against **your own files**, and shows the exact quote that backs it, or tells you that
 nothing does. It runs on your computer: no API key, and no text leaves the machine.
 
-![backedby checks an answer about algorithms against two notes and finds four sentences they don't back](https://raw.githubusercontent.com/Kiyotaka6433/michael/main/backedby/examples/demo.gif)
+![backedby checks an answer about algorithms against two notes and finds four sentences they don't back](https://raw.githubusercontent.com/Kiyotaka6433/backedby/main/backedby/examples/demo.gif)
 
 The same run as text:
 
@@ -24,7 +24,7 @@ $ backedby answer.md notes/
 answer.md: 3 of 7 sentences supported, 0 partly, 4 not (2 source files)
 ```
 
-That is the real output for [examples/](https://github.com/Kiyotaka6433/michael/tree/main/backedby/examples). The last sentence is true, but the notes don't say it, and that is
+That is the real output for [examples/](https://github.com/Kiyotaka6433/backedby/tree/main/backedby/examples). The last sentence is true, but the notes don't say it, and that is
 what the tool reports. Use it on an answer from a chatbot, a summary, or your own draft.
 
 ## Install
@@ -74,7 +74,7 @@ In GitHub Actions, to fail a pull request whose documentation says something its
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: Kiyotaka6433/michael/backedby@main
+- uses: Kiyotaka6433/backedby/backedby@main
   with:
     text: docs/**/*.md          # what to check
     sources: specs/ notes/      # what it must agree with
@@ -134,7 +134,7 @@ So believe a "supported", and look at an "unsupported" yourself: many of those s
 precision could be anywhere from about 90 % to almost 100 %. The one mistake took "statins reduce hip fractures more than
 other lipid-lowering drugs" as proof that statins lower cholesterol. This set is hard, because claim and source rarely
 use the same words; notes and answers written from them are closer. How the model was run:
-[eval/measure.py](https://github.com/Kiyotaka6433/michael/blob/main/backedby/eval/measure.py).
+[eval/measure.py](https://github.com/Kiyotaka6433/backedby/blob/main/backedby/eval/measure.py).
 
 **On other kinds of text it is less precise.** The large model at its default bar of 0.9, given claim and quote directly, on
 300 random pairs from each of three more public datasets:
@@ -147,7 +147,7 @@ use the same words; notes and answers written from them are closer. How the mode
 
 The check of numbers that runs after the model drops some more, right and wrong alike: 73 of 79 remained right. It is a
 sentence checker: instructions and slogans ("ask your doctor") have nothing to check, and it can call one supported.
-[All figures](https://github.com/Kiyotaka6433/michael/blob/main/docs/results.md#on-data-it-was-not-chosen-on).
+[All figures](https://github.com/Kiyotaka6433/backedby/blob/main/docs/results.md#on-data-it-was-not-chosen-on).
 
 ## Limits
 
@@ -164,7 +164,7 @@ sentence checker: instructions and slogans ("ask your doctor") have nothing to c
 - **The search goes by words.** A source that says the same in entirely different words may not be found.
 - Scanned PDFs have no text to read.
 
-The checker comes out of [Michael](https://github.com/Kiyotaka6433/michael), a local research assistant that writes notes
+The checker comes out of [Michael](https://github.com/Kiyotaka6433/backedby), a local research assistant that writes notes
 in which every sentence carries its quote. MIT licence.
 
 <!-- mcp-name: io.github.Kiyotaka6433/backedby -->
