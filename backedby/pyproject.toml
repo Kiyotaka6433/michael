@@ -1,6 +1,6 @@
 [project]
 name = "backedby"
-version = "0.2.0"
+version = "0.3.0"
 description = "Checks every sentence of a text against your own files and shows the exact quote that backs it, or says that nothing does"
 readme = "README.md"
 requires-python = ">=3.10"
