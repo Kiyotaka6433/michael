@@ -108,7 +108,7 @@ def _sentence(claim: Claim, outcome) -> Sentence:
     if outcome.proof:
         s.verdict, s.score = SUPPORTED, round(min(e.entailment for e in outcome.proof), 3)
         s.quotes = list({(q["quote"], q["where"]): q for q in map(cite, outcome.proof)}.values())
-        s.note = outcome.proof[0].how
+        s.note = "; ".join(e.how for e in outcome.proof if e.read_as) or outcome.proof[0].how
         if claim.unclear:
             s.verdict, s.note = PARTLY, f"the text does not say what “{claim.unclear}” is"
         return s

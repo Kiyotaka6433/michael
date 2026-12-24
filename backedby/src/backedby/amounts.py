@@ -9,7 +9,7 @@ missed sentence costs less than a wrong one.
 """
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import islice, product
 
 _COMPARISONS = {
@@ -43,7 +43,7 @@ _NO_STATEMENT = re.compile(
     r"\b(?:not|no|never|none|nor|neither|without|only|if|when|whenever|unless|any|every|all|each|can|could|may|might|"
     r"must|should|would|will|cannot|per|usually|typically|always)\b|n['’]t\b", re.I)
 _DONE = (r"(?:has|have|had|was|were|been|sold|made|won|took|cost|got|gave|held|drew|spent|paid|wrote|rose|grew|fell|ran|"
-         r"(?!aged\b)[a-z]+ed)")
+         r"(?!(?:aged|need|speed|seed|feed|breed|indeed|exceed|hundred|red|bed|shed)\b)[a-z]+ed)")
 _STATES = rf"(?:{_DONE}|is|are|holds?|sells|costs|contains?|includes?|weighs?|spans?|gross(?:es)?|earns?|scores?|gets?|gives?)"
 _FINITE = re.compile(rf"\b{_STATES}\b", re.I)
 _BEFORE = re.compile(
@@ -53,6 +53,8 @@ _BEFORE = re.compile(
 _THERE = re.compile(r"\bthere\s+(?:is|are|was|were|has been|have been|had been)\b.*\bwith\s*$", re.I)
 _ONE_CASE = re.compile(r"\b(?:at|in|for|among|with)\s+(?:a|an)\s+(?!total\b)(?:[\w-]+\s+){1,3}of\s*$", re.I)
 _DONE_LATER = re.compile(rf"\b{_DONE}\b", re.I)
+_ANY_ONE = re.compile(r"(?:A|An)\s+[a-z]")                 # "A normal heart rate is ...", but not "A Bad Moms Christmas has ..."
+_PAST = re.compile(rf"\b(?!(?:has|have|cost)\b){_DONE}\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -60,7 +62,7 @@ class Amount:
     start: int
     end: int
     value: float
-    relation: str                # "=" for a plain number
+    relation: str                # "=" for a plain number, "~" for "about 80"
     kind: str                    # "%", "money", "year", "score", "count" or "decimal": only the same kind is compared
     shown: str                   # as written, without the comparison
     money: str
@@ -79,11 +81,12 @@ def exact(claim: str, source: str) -> list[Exact]:
     if not bounds:
         return []
     found = _amounts(source)
-    options = [[a for a in _same(b, found) if _proves(a, b)] for b in bounds]
-    if not all(options):
-        return []
-    for b, o in zip(bounds, options):
-        o.sort(key=lambda a: abs(math.log((a.value or .1) / (b.value or .1))))
+    options = []
+    for b in bounds:
+        near = sorted(_same(b, found), key=lambda a: abs(math.log((a.value or .1) / (b.value or .1))))
+        if not near or not _proves(near[0], b):              # a number further away that fits is about something else
+            return []
+        options.append([a for a in near if _proves(a, b)])
     out = {}
     for chosen in islice(product(*(o[:3] for o in options)), 6):
         text = claim
@@ -112,6 +115,8 @@ def _written(a: Amount, money: str) -> str:
 
 
 def _proves(a: Amount, b: Amount) -> bool:
+    if a.relation == "~":
+        return False
     if a.relation != "=":                                   # "more than 10 million" proves "more than 9 million"
         return b.relation in _PROVES[a.relation] and (a.value >= b.value if ">" in a.relation else a.value <= b.value)
     return {">": a.value > b.value, "<": a.value < b.value, ">=": a.value >= b.value, "<=": a.value <= b.value}[b.relation]
@@ -137,6 +142,8 @@ def _bounds(claim: str) -> list[Amount]:
 
 def _measured(claim: str, b: Amount) -> bool:
     before, after = claim[:b.start], claim[b.end:]
+    if _ANY_ONE.match(claim) and not _PAST.search(claim):
+        return False
     if b.kind == "year":
         return bool(_DONE_LATER.search(before)) and not re.search(r"\b(?:years?|decades?|period|time)\s*$", before, re.I)
     if b.kind == "count" and claim[b.start:].lower().startswith("over") and _DURATION.match(after):
@@ -154,12 +161,14 @@ def _amounts(source: str) -> list[Amount]:
     out = []
     for m in _AMOUNT.finditer(source):
         before, after = source[:m.start()], source[m.end():]
-        if (_UNSURE.search(before) or re.search(r"\d\s*(?:[-–—]|to|and)\s*$", before) and _UNSURE.search(before[:-1])
+        unsure = _UNSURE.search(before)
+        if (re.search(r"\d\s*(?:[-–—]|to|and)\s*$", before) and _UNSURE.search(before[:-1])
                 or re.search(r"[\d%]\s*[-–—]\s*$", before) or re.match(rf"\s*%?\s*[-–—]\s*(?:{_MONEY})?[\d\w]", after)
                 or re.search(r"/\s*$|\bout of\s*$", before)
                 or not m["scale"] and (_DAY[0].search(before) or _DAY[1].match(after))):
-            continue                                        # about 80, 80–90, the 100 of 72/100, and 15 April
-        out.append(_amount(source, m))
+            continue                                        # 80–90, the 100 of 72/100, and 15 April
+        amount = _amount(source, m)
+        out.append(replace(amount, relation="~") if unsure else amount)
     return out
 
 

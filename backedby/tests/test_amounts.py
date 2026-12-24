@@ -44,6 +44,11 @@ def test_the_number_of_the_source_takes_the_place_of_the_comparison(claim, sourc
     ("It has less than 134 deaths.", "As of April 15, 2020, 136 deaths were reported."),    # a day is not a count
     ("It has less than 134 deaths.", "As of 15 April 2020, 136 deaths were reported."),
     ("It has less than 9 employees.", "It has 9.5 employees and 1.5 managers."),            # nobody counts 1.5 people
+    # the closest number says otherwise: one further away that fits is most likely about something else
+    ("There were under 8,000 cases.", "There have been 9,172 confirmed, 463 deaths, and 724 recoveries."),
+    ("It earned less than $87 million.", "It grossed $87 million against a budget of $50 million."),
+    ("More than 23 people had died.", "Cases were found in 25 provinces, with 23 recorded deaths."),
+    ("It has more than 435 victims.", "The total is 3,400: 3,100 in the north and about 425 in the south."),
 ])
 def test_what_arithmetic_does_not_prove(claim, source):
     assert exact(claim, source) == []
@@ -61,6 +66,8 @@ def test_what_arithmetic_does_not_prove(claim, source):
     "Every town has more than 5 schools.",
     "It improved over 3 years.",                                     # "over" means "during" here
     "It opened before April 30, 2020.",
+    "A normal heart rate is under 100.",
+    "Adults need speed over 100.",
     "It has 78 reviews.",
 ])
 def test_sentences_that_state_a_rule_or_no_amount_are_left_alone(claim):
@@ -109,3 +116,17 @@ def test_the_model_can_not_overrule_the_arithmetic(judge):
     claim = "Dope holds a rating based on more than 67 reviews."
     s = Checker(judge=judge({("", claim): (0.99, 0.0)})).check(claim, SOURCE).sentences[0]
     assert s.verdict == "unsupported" and s.note == "the source says 67, not more than 67"
+
+
+def test_a_partial_sentence_does_not_claim_what_the_source_says(judge):
+    claim = "Dope holds a rating of 90 % based on more than 60 reviews."
+    s = Checker(judge=judge({("67 reviews", "Dope holds a rating of 90 % based on 67 reviews."): (0.7, 0.0)})).check(claim, SOURCE).sentences[0]
+    assert s.verdict == "partial" and "the source says" not in s.note
+
+
+def test_the_number_of_the_source_is_named_for_a_sentence_proven_in_two_halves(judge):
+    claim = "Dope has more than 60 reviews and won three prizes."
+    sources = {"film.md": "# Dope\n\nDope has 67 reviews.\n\nDope won three prizes.\n"}
+    fake = judge({("67 reviews", "Dope has 67 reviews."): (0.98, 0.0), ("three prizes", "Dope won three prizes."): (0.98, 0.0)})
+    s = Checker(judge=fake).check(claim, sources).sentences[0]
+    assert s.verdict == "supported" and "the source says 67 (more than 60)" in s.note

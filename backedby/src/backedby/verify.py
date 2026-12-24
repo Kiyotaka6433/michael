@@ -93,7 +93,7 @@ def verify(claims: list[str], index: Index, judge: Judge, threshold: float, part
             if all(f.proof for f in found):
                 outcomes[i].proof = [e for f in found for e in f.proof]
                 for e in outcomes[i].proof:
-                    e.how = "one quote for each part of the sentence"
+                    e.how = e.how if e.read_as else "one quote for each part of the sentence"
             elif failed := next((f.closest for f in found if not f.proof and f.closest and f.closest.problem), None):
                 outcomes[i].closest = failed
     for claim, outcome, windows in zip(claims, outcomes, nearby):
