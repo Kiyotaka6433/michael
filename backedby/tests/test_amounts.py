@@ -108,6 +108,8 @@ def test_more_than_the_exact_number_is_wrong():
     assert contradiction("The club won more than 65 titles.", "The club won more than 65 titles.") is None
     assert contradiction("The club won at least 65 titles.", "The club won 65 titles.") is None
     assert contradiction("The club won more than 65 titles.", "The club won 70 titles.") is None
+    # "after 2016" and "since 2016" can mean the same
+    assert contradiction("The club reached the top ten after 2016.", "It is their first top-ten finish since 2016.") is None
 
 
 SOURCE = {"film.md": "# Dope\n\nDope holds a rating of 90 %, based on 67 reviews.\n"}

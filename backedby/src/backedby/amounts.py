@@ -106,7 +106,7 @@ def contradiction(claim: str, source: str) -> str | None:
     found = _amounts(source)
     for b in _bounds(claim):
         same = _same(b, found)
-        if b.relation in "<>" and not any(_proves(a, b) for a in same):
+        if b.relation in "<>" and b.kind != "year" and not any(_proves(a, b) for a in same):
             if equal := next((a for a in same if a.relation == "=" and a.value == b.value), None):
                 return f"the source says {equal.shown}, not {claim[b.start:b.end].lower()}"
     return None
