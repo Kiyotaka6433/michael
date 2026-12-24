@@ -113,6 +113,9 @@ As an MCP server, so that an assistant can check its own answer against your fil
    sentence that states two facts.
 4. Language models are careless with numbers, so these are compared by rule: every number in the sentence has to be in
    the source, `O(n log n)` is not `O(n²)`, and `$a \le b$` is not `$a \ge b$`. Formulas need `backedby[all]`.
+5. "More than 78 reviews" is right if the source says 80. Here the work is split: arithmetic checks that 80 is more than
+   78, and the model judges the sentence with "80 reviews" in it. Both have to hold. General rules ("a normal heart rate
+   is under 100") are left alone, since one measured case proves no rule.
 
 ## How well it works
 
@@ -148,6 +151,18 @@ use the same words; notes and answers written from them are closer. How the mode
 The check of numbers that runs after the model drops some more, right and wrong alike: 73 of 79 remained right. It is a
 sentence checker: instructions and slogans ("ask your doctor") have nothing to check, and it can call one supported.
 [All figures](https://github.com/Kiyotaka6433/backedby/blob/main/docs/results.md#on-data-it-was-not-chosen-on).
+
+**What comparing amounts adds** (step 5, not in 0.3.0). 600 more pairs from VitaminC, from Wikipedia pages that were not used
+while writing the rule, run once with 0.3.0 and once with the new version:
+
+| | Called "supported" | Of these, right | Found, of the 284 true claims |
+|---|---|---|---|
+| 0.3.0 | 149 | 135 (90.6 %) | 47.5 % |
+| With amounts compared | 175 | 160 (91.4 %) | 56.3 % |
+
+25 of the 26 additional ones are right. Expect less on your own text: VitaminC is full of "more than" and "under", while the
+rule applied to 1 of the 300 SciFact claims above. I had also hoped for 93 % right on this set, and it was not reached.
+[eval/amounts.py](https://github.com/Kiyotaka6433/backedby/blob/main/backedby/eval/amounts.py) repeats it.
 
 ## Limits
 

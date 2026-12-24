@@ -50,6 +50,22 @@ changed after seeing the results (`eval/prepare_unseen.py`, then `eval/compare_v
   (HealthVer), 92 of 101 (VitaminC) and 5 of 5 (Climate-FEVER): 113 of 122. Michael still uses 0.70, because changing it
   after looking at these sets would make them useless as a test.
 
+## "More than 78" against "80"
+
+[backedby](../backedby) compares such amounts by arithmetic and lets the model judge only the words. The pass marks were set
+before the test, on 600 VitaminC pairs from pages not used before (`backedby/eval/amounts.py`).
+
+| Pass mark | Result | |
+|---|---|---|
+| Finds at least 8 points more of the true claims | 47.5% to 56.3% | reached |
+| At least 95% of the newly accepted are right | 25 of 26 (96.2%, interval 81 to 99) | reached |
+| No additional wrong sentence on SciFact and the drafts | none, but the rule applies to only 1 of those 498 | says little |
+| At least 93% of all accepted are right | 160 of 175 (91.4%, interval 86 to 95) | **missed** |
+
+The last mark decided at first whether the change stays. Before the test, after a trial on used pairs, I changed it to decide only what
+may be claimed, because the old version already made all of those mistakes in the trial. In the test, 14 of the 15 wrong ones are
+from the old version too.
+
 ## Does the verifier earn its place?
 
 The same drafts from 14 notes, with and without it (`eval/baseline_drafts.py`, `eval/baseline_controlled.py`).
