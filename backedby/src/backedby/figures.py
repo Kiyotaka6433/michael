@@ -37,6 +37,10 @@ ORDER = re.compile(r"^(?:\\mathcal\{O\}|O|Θ|Ω|\\Theta|\\Omega|\\operatorname\{
 NUMBER = re.compile(r"(?<![\w.$\\^_{])(\d+(?:[.,]\d+)?)(?:\s*%)?(?![\w}])")
 
 
+# "$50 million" is money, "$5 + x$" is a formula. It is money if no dollar sign follows that could close a formula: there
+# is none, a digit comes after it, or it opens something itself.
+_MONEY = re.compile(r"(?<![\\$])\$(?=(?:\d| \d[\d.,]*\s*(?:thousand|million|billion|trillion|lakh|crore)s?\b)"
+                    r"[^$\n]*(?:\n|\Z|\$\d|(?<=\s)\$(?:\S| \d)))")
 _FORMULA = re.compile(r"\$\$(.+?)\$\$|(?<![\\$])\$(?!\$)([^\n$]+?)(?<![\\$])\$(?!\$)", re.S)
 
 
@@ -250,6 +254,7 @@ def _numbers(text: str, words: bool = False) -> set[str]:
 def check(claim: str, evidence: str) -> Figures:
     """Do the numbers and formulas of ``claim`` agree with ``evidence``?"""
     result = Figures()
+    claim, evidence = _MONEY.sub(" ", claim), _MONEY.sub(" ", evidence)
     evidence_formulas = formulas_in(evidence)
     quoted = {_clean(f) for f in evidence_formulas}
     proven = []
