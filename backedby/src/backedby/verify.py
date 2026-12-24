@@ -6,7 +6,8 @@ The steps run from cheap to expensive, and only sentences that still have no pro
 2. other close quotes, and the whole paragraph around the best ones
 3. close quotes again with the document title in front, which tells the model who "it" is
 4. two separate quotes from one passage, joined
-5. a sentence with two facts split in two, each half proven on its own
+5. "more than 78 reviews" with the number of the source, "80 reviews", if arithmetic says that one proves the other
+6. a sentence with two facts split in two, each half proven on its own
 
 A quote that starts with "It ..." is only tried with something that says what "it" is: the sentence before, or the
 title. Once a quote of several sentences proves something, its parts are tried too, to show the shortest one.
@@ -20,7 +21,7 @@ from typing import Protocol
 
 from rapidfuzz import fuzz
 
-from . import figures
+from . import amounts, figures
 from .sources import Index, Passage
 from .subjects import VERB, starts_with_pronoun
 from .text import Span, flat
@@ -45,6 +46,7 @@ class Evidence:
     contradiction: float = 0.0
     how: str = ""
     problem: str = ""              # a number or formula that disagrees with the source
+    read_as: str = ""              # the sentence that was judged, if not the one of the text
 
     @property
     def quote(self) -> str:
@@ -70,7 +72,7 @@ def verify(claims: list[str], index: Index, judge: Judge, threshold: float, part
     def attempt(propose, bar=threshold):
         """Scores what ``propose(i)`` returns, (premise, evidence) pairs, for every sentence without a proof yet."""
         jobs = [(i, premise, e) for i, o in enumerate(outcomes) if not o.proof for premise, e in propose(i)]
-        for (i, _, e), (yes, no) in zip(jobs, judge.scores([(p, claims[i]) for i, p, _ in jobs]) if jobs else ()):
+        for (i, _, e), (yes, no) in zip(jobs, judge.scores([(p, e.read_as or claims[i]) for i, p, e in jobs]) if jobs else ()):
             e.entailment, e.contradiction = yes, no
             _record(outcomes[i], claims[i], e, bar)
 
@@ -80,6 +82,7 @@ def verify(claims: list[str], index: Index, judge: Judge, threshold: float, part
     attempt(lambda i: _in_paragraph(nearby[i]), max(threshold, CONTEXT))
     attempt(lambda i: _titled(claims[i], nearby[i]))
     attempt(lambda i: _joined(claims[i], passages[i][:2]), max(threshold, CONTEXT))
+    attempt(lambda i: _with_amounts(claims[i], nearby[i]))
     _shorten(outcomes, claims, judge, threshold)
     if parts:
         split = {i: pieces for i, o in enumerate(outcomes) if not o.proof and (pieces := split_claim(claims[i]))}
@@ -125,8 +128,11 @@ def _explain(claim: str, outcome: Outcome, windows) -> None:
 
 def _record(outcome: Outcome, claim: str, e: Evidence, bar: float) -> None:
     if e.entailment >= min(bar, PARTIAL):
-        compared = figures.check(claim, _paragraphs(e))
-        e.problem = "; ".join(compared.problems)
+        source = _paragraphs(e)
+        problems = figures.check(e.read_as or claim, source).problems
+        if not e.read_as and (wrong := amounts.contradiction(claim, source)):
+            problems = [wrong]
+        e.problem = "; ".join(problems)
     if e.entailment >= bar and not e.problem:
         best = outcome.proof[0] if outcome.proof else None
         if best is None or (_size(e), -e.entailment) < (_size(best), -best.entailment):     # the shortest quote
@@ -190,6 +196,18 @@ def _titled(claim: str, windows) -> list[tuple[str, Evidence]]:
         if _overlap(claim, p, span) >= TITLED_OVERLAP:
             e = Evidence(p, [span], how="read with the title of its source")
             out.append((_head(p) + e.quote, e))
+    return out
+
+
+def _with_amounts(claim: str, windows) -> list[tuple[str, Evidence]]:
+    out = []
+    for p, span in windows[:5]:
+        quote = flat(p.text[span[0]:span[1]])
+        for e in amounts.exact(claim, quote):
+            if not _vague(p, span):
+                out.append((quote, Evidence(p, [span], how=e.how, read_as=e.text)))
+            if _overlap(e.text, p, span) >= TITLED_OVERLAP:
+                out.append((_head(p) + quote, Evidence(p, [span], how=e.how, read_as=e.text)))
     return out
 
 
