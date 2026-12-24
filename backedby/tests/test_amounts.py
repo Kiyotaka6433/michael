@@ -68,10 +68,31 @@ def test_what_arithmetic_does_not_prove(claim, source):
     "It opened before April 30, 2020.",
     "A normal heart rate is under 100.",
     "Adults need speed over 100.",
+    "Young adults have more than 25 teeth.",
     "It has 78 reviews.",
 ])
 def test_sentences_that_state_a_rule_or_no_amount_are_left_alone(claim):
     assert exact(claim, "It was 35 degrees, 16 children, 5 symptoms, 6 drinks, 7 prizes, 4 years, 29 days, 80 reviews.") == []
+
+
+@pytest.mark.parametrize("claim, source", [
+    ("Laptops cost more than $500.", "The laptop cost $700."),
+    ("Teachers earn less than $60,000.", "The teacher earned $48,000 last year."),
+    ("Fevers are over 38 degrees.", "Her fever was 39 degrees."),
+])
+def test_one_case_proves_nothing_about_all_of_them(claim, source, judge):
+    assert exact(claim, source) == []
+    assert Checker(judge=judge({("", claim): (0.99, 0.0)})).check(claim, {"a.md": source}).sentences[0].verdict == "unsupported"
+
+
+@pytest.mark.parametrize("claim, source", [
+    ("The Rams have more than 60 players.", "The Rams have 62 players."),
+    ("There are more than 60 cases in Bulgaria.", "There are 62 cases in Bulgaria."),
+    ("Mirrors has more than 60 million views.", "Mirrors has 62 million views."),
+    ("Teachers earned less than $60,000 in 1990.", "Teachers earned $48,000 in 1990."),
+])
+def test_named_things_and_past_events_are_no_rules(claim, source):
+    assert exact(claim, source)
 
 
 def test_all_comparisons_of_a_sentence_are_replaced_together():

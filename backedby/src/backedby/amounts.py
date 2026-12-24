@@ -54,6 +54,9 @@ _THERE = re.compile(r"\bthere\s+(?:is|are|was|were|has been|have been|had been)\
 _ONE_CASE = re.compile(r"\b(?:at|in|for|among|with)\s+(?:a|an)\s+(?!total\b)(?:[\w-]+\s+){1,3}of\s*$", re.I)
 _DONE_LATER = re.compile(rf"\b{_DONE}\b", re.I)
 _ANY_ONE = re.compile(r"(?:A|An)\s+[a-z]")                 # "A normal heart rate is ...", but not "A Bad Moms Christmas has ..."
+_ALL_OF_THEM = re.compile(                                  # "Laptops cost ...", but not "The Rams have ..."
+    rf"(?!(?:the|these|those|his|her|its|their|our|my|your|there|{_ANY})\b|\d)(?:[\w-]+\s+){{1,4}}?(?<!there )"
+    r"(?:are|have|cost|earn|weigh|hold|contain|include|get|sell|gross|give|make|take)\b", re.I)
 _PAST = re.compile(rf"\b(?!(?:has|have|cost)\b){_DONE}\b", re.I)
 
 
@@ -142,7 +145,7 @@ def _bounds(claim: str) -> list[Amount]:
 
 def _measured(claim: str, b: Amount) -> bool:
     before, after = claim[:b.start], claim[b.end:]
-    if _ANY_ONE.match(claim) and not _PAST.search(claim):
+    if (_ANY_ONE.match(claim) or _ALL_OF_THEM.match(claim)) and not _PAST.search(claim):
         return False
     if b.kind == "year":
         return bool(_DONE_LATER.search(before)) and not re.search(r"\b(?:years?|decades?|period|time)\s*$", before, re.I)
